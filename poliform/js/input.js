@@ -42,6 +42,7 @@ class Input {
     });
     E.btnMasterDone.addEventListener('click', () => { if (this.g.isHumanTurn()) this.g.endMaster(); });
     E.btnEnd.addEventListener('click', () => this.r.confirmEndTurn());
+    E.btnHint.addEventListener('click', () => { Sound.play('tap'); this.r.hint && this.r.hint.request(); });
     E.btnMenu.addEventListener('click', () => { Sound.play('tap'); this.r.showMenu(true); });
     E.rival.addEventListener('click', () => this.r.openRivalBoard());
     // mobil tarayıcılar sesi ancak ilk dokunuştan sonra açar

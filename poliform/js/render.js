@@ -8,6 +8,7 @@
 
 const $ = (id) => document.getElementById(id);
 const DIFF_LABEL = { easy: 'Kolay', normal: 'Normal', hard: 'Zor' };
+const PRIVACY_URL = 'https://mahmutmertozdemir-del.github.io/oyunlar/poliform/gizlilik.html';
 
 function h(tag, cls, text) {
   const e = document.createElement(tag);
@@ -74,7 +75,7 @@ class Renderer {
       rival: $('rival'), rvStatus: $('rvStatus'), rvSlots: $('rvSlots'), rvHand: $('rvHand'), rvName: $('rvName'),
       slots: $('slots'), dock: $('dock'), hand: $('hand'), masterBar: $('masterBar'), waitBar: $('waitBar'),
       btnRotate: $('btnRotate'), btnFlip: $('btnFlip'), btnUpgrade: $('btnUpgrade'),
-      btnTake1: $('btnTake1'), btnMaster: $('btnMaster'), btnEnd: $('btnEnd'),
+      btnTake1: $('btnTake1'), btnMaster: $('btnMaster'), btnEnd: $('btnEnd'), btnHint: $('btnHint'),
       btnMasterDone: $('btnMasterDone'), btnMenu: $('btnMenu'),
       fx: $('fx'), toast: $('toast'), modal: $('modal'), modalCard: $('modalCard'),
     };
@@ -266,6 +267,7 @@ class Renderer {
     E.btnUpgrade.disabled = !can || !sel || !!g.master || PIECE_TYPES[sel.type].level >= 4;
     E.btnTake1.disabled = !can || !!g.master || g.supply.M1 <= 0;
     E.btnEnd.disabled = !myTurn || !!g.master;
+    if (this.hint) { E.btnHint.disabled = !this.hint.available(); E.btnHint.classList.toggle('busy', this.hint.busy); }
     const mLabel = E.btnMaster.querySelector('span');
     if (g.master && myTurn) {
       E.btnMaster.disabled = false;
@@ -458,9 +460,10 @@ class Renderer {
       });
       seg.append(b);
     }
-    const start = (mode) => {
+    const start = async (mode) => {
       if (inGame && !g.over && !confirm('Mevcut oyun bitsin mi?')) return;
       this.hideModal();
+      await Ads.betweenGames();
       g.newGame({ mode, difficulty: diff });
     };
     const aiBox = h('div', 'mode-box');
@@ -485,6 +488,14 @@ class Renderer {
       }));
     }
     wrap.append(row);
+
+    // gizlilik: politika sayfası + (Avrupa'da) reklam izin tercihi
+    const legal = h('div', 'legal-row');
+    const pol = h('a', 'legal', 'Gizlilik politikası');
+    pol.href = PRIVACY_URL; pol.target = '_blank'; pol.rel = 'noopener';
+    legal.append(pol);
+    if (Ads.privacyRequired) legal.append(button('Reklam izinleri', 'legal', () => Ads.privacyOptions()));
+    wrap.append(legal);
 
     // görünüm (tema) seçici
     wrap.append(h('div', 'mode-title', '🎨 Görünüm'));
@@ -609,6 +620,7 @@ class Renderer {
   }
 
   showGameOver(d) {
+    if (!(this.tutorial && this.tutorial.active)) Ads.gameFinished();
     const wrap = h('div', 'sheet');
     const me = d.players[0];
     let title;
@@ -647,7 +659,7 @@ class Renderer {
     }
     wrap.append(info);
     wrap.append(
-      button('Tekrar Oyna', 'btn primary', () => { this.hideModal(); this.game.newGame({ mode: d.mode, difficulty: d.difficulty }); }),
+      button('Tekrar Oyna', 'btn primary', async () => { this.hideModal(); await Ads.betweenGames(); this.game.newGame({ mode: d.mode, difficulty: d.difficulty }); }),
       button('Ana Menü', 'btn plain', () => this.showMenu(false)),
     );
     this.showModal(wrap, false);

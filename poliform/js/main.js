@@ -8,6 +8,9 @@
   const ai = new AIController(game, { delay: 800 });
   const tutorial = new Tutorial(game, renderer);
   renderer.tutorial = tutorial;
+  const hint = new Hint(game, renderer);
+  renderer.hint = hint;
+  Ads.init();
 
   const params = new URLSearchParams(location.search);
   if (params.has('demo')) {
@@ -42,5 +45,5 @@
   window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => renderer.render(), 120); });
 
   // Hata ayıklama için konsoldan erişim
-  window.poliform = { game, renderer, input, ai, tutorial };
+  window.poliform = { game, renderer, input, ai, tutorial, hint, Ads };
 })();

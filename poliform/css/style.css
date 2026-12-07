@@ -194,7 +194,7 @@ button { font-family: inherit; cursor: pointer; }
 }
 .hand-empty { font-size: 12px; color: var(--muted); text-align: center; padding: 0 12px; }
 
-#toolbar { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; margin-top: 6px; }
+#toolbar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 6px; }
 .tool {
   border: none; background: var(--panel-2); border-radius: 12px; padding: 6px 2px;
   display: flex; flex-direction: column; align-items: center; gap: 2px;
@@ -376,3 +376,23 @@ button { font-family: inherit; cursor: pointer; }
 .theme-chip .te { font-size: 20px; }
 .theme-chip .tn { font-size: 11px; font-weight: 700; }
 .theme-chip.on { box-shadow: 0 0 0 2.5px var(--ink) inset; }
+
+/* ---- ipucu ---- */
+.tool.hint { background: #DDF3E4; box-shadow: 0 2px 0 #9BD3AE; }
+.tool.hint.busy i { animation: hintspin 1s linear infinite; }
+@keyframes hintspin { to { transform: rotate(360deg); } }
+.piece.preview.hint { animation: hintblink 1s ease-in-out infinite; }
+@keyframes hintblink { 50% { opacity: .35; } }
+.hint-pulse { position: relative; z-index: 4; animation: hintpulse 1s ease-in-out infinite; outline: 4px solid #2FC46F; outline-offset: 3px; box-shadow: 0 0 22px 6px #3DDC84aa !important; }
+@keyframes hintpulse { 50% { transform: scale(1.06); box-shadow: 0 0 8px 2px #3DDC8455 !important; } }
+/* ---- gizlilik bağlantıları (menü) ---- */
+.legal-row { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
+.legal { background: none; border: none; padding: 2px; font: inherit; font-size: 12.5px; color: var(--muted); text-decoration: underline; cursor: pointer; }
+/* ---- tarayıcıdaki test reklamı ---- */
+.ad-veil { position: fixed; inset: 0; z-index: 200; background: #120b18f2; display: grid; place-items: center; padding: 20px; color: #fff; }
+.ad-box { display: grid; justify-items: center; gap: 12px; text-align: center; max-width: 320px; }
+.ad-box small { font-weight: 800; letter-spacing: .08em; background: #e23b3b; border-radius: 8px; padding: 2px 10px; }
+.ad-ring { width: 104px; height: 104px; border-radius: 50%; border: 7px solid #3DDC84; display: grid; place-items: center; font-size: 44px; font-weight: 800; }
+.ad-box p { margin: 0; opacity: .85; font-size: 15px; }
+.ad-x { position: fixed; top: calc(14px + env(safe-area-inset-top)); right: 14px; width: 42px; height: 42px; border-radius: 50%; border: none; background: #fff; color: #222; font-size: 18px; font-weight: 800; }
+@media (prefers-reduced-motion: reduce) { .hint-pulse, .piece.preview.hint, .tool.hint.busy i { animation: none; } }
