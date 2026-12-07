@@ -396,3 +396,20 @@ button { font-family: inherit; cursor: pointer; }
 .ad-box p { margin: 0; opacity: .85; font-size: 15px; }
 .ad-x { position: fixed; top: calc(14px + env(safe-area-inset-top)); right: 14px; width: 42px; height: 42px; border-radius: 50%; border: none; background: #fff; color: #222; font-size: 18px; font-weight: 800; }
 @media (prefers-reduced-motion: reduce) { .hint-pulse, .piece.preview.hint, .tool.hint.busy i { animation: none; } }
+
+/* ---------- dereceli ---------- */
+.ranked-box { border: 2px solid var(--lg); box-shadow: 0 4px 14px color-mix(in srgb, var(--lg) 25%, transparent); }
+.rk-head { display: flex; align-items: center; gap: 8px; }
+.rk-badge { font-size: 22px; line-height: 1; }
+.rk-league { font-weight: 800; font-size: 15px; flex: 1; }
+.rk-rating { font-weight: 900; font-size: 22px; color: var(--lg); }
+.rk-bar { height: 7px; border-radius: 4px; background: rgba(0,0,0,.09); overflow: hidden; }
+.rk-bar i { display: block; height: 100%; background: var(--lg); border-radius: 4px; }
+.rk-sub { font-size: 12px; opacity: .75; }
+.rk-result { margin: 10px 0 4px; padding: 10px 12px; border-radius: 14px; border: 2px solid var(--lg); text-align: center; }
+.rk-line { display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 700; }
+.rk-num { font-size: 24px; font-weight: 900; color: var(--lg); min-width: 3ch; }
+.rk-delta { font-weight: 900; padding: 2px 8px; border-radius: 10px; font-size: 14px; }
+.rk-result.up .rk-delta { background: #DFF5E5; color: #1E8A43; }
+.rk-result.down .rk-delta { background: #FBE3DE; color: #B23A26; }
+.rk-promo { margin-top: 6px; font-weight: 900; color: var(--lg); animation: bubblePop .4s ease-out .9s both; }

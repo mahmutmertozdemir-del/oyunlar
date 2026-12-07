@@ -16,7 +16,7 @@ class Hint {
   /** İpucu şu an istenebilir mi? */
   available() {
     const g = this.g;
-    return g.isHumanTurn() && !g.master && !(this.r.tutorial && this.r.tutorial.active) && !this.busy;
+    return g.isHumanTurn() && !g.ranked && !g.master && !(this.r.tutorial && this.r.tutorial.active) && !this.busy;
   }
 
   async request() {

@@ -61,8 +61,13 @@ class Game {
   /* ---------- kurulum ---------- */
   /** @param {{mode?:'solo'|'ai', difficulty?:'easy'|'normal'|'hard'}} opts */
   newGame(opts = {}) {
+    // bitmemiş dereceli maç (yeni oyun açıldı / uygulama kapanıp açıldı) → yenilgi
+    const R = typeof Ranked !== 'undefined' ? Ranked : null;
+    const abandoned = R && R.settleAbandoned();
     this.mode = opts.mode || 'solo';
-    this.difficulty = opts.difficulty || 'normal';
+    this.ranked = !!opts.ranked && this.mode === 'ai' && !!R;
+    // dereceli maçta rakip seviyesini puan belirler
+    this.difficulty = this.ranked ? R.opponent(R.load().rating) : (opts.difficulty || 'normal');
     this.supply = { ...SUPPLY_COUNTS };
     this.decks = {
       white: shuffle(WHITE_CARDS.map((d) => createCard(d, 'white'))),
@@ -97,7 +102,9 @@ class Game {
     this.result = null;
     this.best = +(localStorage.getItem(CONFIG.BEST_KEY) || 0);
     for (const p of this.players) CONFIG.START_PIECES.forEach((t) => this._givePiece(t, p));
+    if (this.ranked) R.markStart(this.difficulty);
     this.emit('change');
+    if (abandoned) this.emit('rankedAbandoned', abandoned);
   }
 
   /* ---------- sorgular ---------- */
@@ -354,7 +361,12 @@ class Game {
     const isRecord = summary[0].final > this.best;
     if (isRecord) { this.best = summary[0].final; localStorage.setItem(CONFIG.BEST_KEY, String(this.best)); }
     this.over = true;
-    this.result = { mode: this.mode, difficulty: this.difficulty, players: summary, winner, best: this.best, isRecord };
+    let rating = null;
+    if (this.ranked) {
+      Ranked.clearPending();
+      rating = Ranked.apply(this.difficulty, winner === 0 ? 1 : winner === 1 ? 0 : 0.5);
+    }
+    this.result = { mode: this.mode, difficulty: this.difficulty, ranked: this.ranked, rating, players: summary, winner, best: this.best, isRecord };
     this.emit('gameOver', this.result);
     this.emit('change');
   }

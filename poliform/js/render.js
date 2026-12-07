@@ -93,6 +93,7 @@ class Renderer {
     game.on('upgraded', (d) => this.onGained(d, 'upgrade', `${PIECE_TYPES[d.from].name} → ${PIECE_TYPES[d.piece.type].name}`));
     game.on('masterStart', (d) => { Sound.play('master'); if (d.index) this.setRivalStatus('★ Usta Hamlesi!'); });
     game.on('gameOver', (d) => setTimeout(() => this.showGameOver(d), 1200));
+    game.on('rankedAbandoned', (r) => setTimeout(() => this.toast(`Yarım kalan dereceli maç yenilgi sayıldı (${String(r.delta).replace('-', '−')})`), 300));
   }
 
   select(uid) { this.selectedUid = uid; this.render(); }
@@ -198,7 +199,7 @@ class Renderer {
     E.rival.classList.toggle('hidden', !rv);
     if (!rv) return;
     E.rival.classList.toggle('active', !g.over && g.current === 1);
-    E.rvName.textContent = `Rakip · ${DIFF_LABEL[g.difficulty]}`;
+    E.rvName.textContent = `Rakip · ${DIFF_LABEL[g.difficulty]}${g.ranked ? ' · 🏅 Dereceli' : ''}`;
     if (g.current === 0 && !g.over && E.rvStatus.textContent === 'düşünüyor…') this.setRivalStatus('bekliyor');
     E.rvSlots.innerHTML = '';
     rv.slots.forEach((card, i) => {
@@ -460,12 +461,15 @@ class Renderer {
       });
       seg.append(b);
     }
-    const start = async (mode) => {
-      if (inGame && !g.over && !confirm('Mevcut oyun bitsin mi?')) return;
+    const quitMsg = () => (g.ranked ? 'Dereceli maç yarıda kalırsa yenilgi sayılır. ' : '') + 'Mevcut oyun bitsin mi?';
+    const start = async (mode, ranked = false) => {
+      if (inGame && !g.over && !confirm(quitMsg())) return;
       this.hideModal();
       await Ads.betweenGames();
-      g.newGame({ mode, difficulty: diff });
+      g.newGame({ mode, difficulty: diff, ranked });
+      if (ranked) this.toast('Dereceli maç: ipucu kapalı, yarıda bırakmak yenilgi sayılır.');
     };
+    wrap.append(this.rankedBox(() => start('ai', true)));
     const aiBox = h('div', 'mode-box');
     aiBox.append(h('div', 'mode-title', '🤖 Rakibe Karşı'), seg,
       button('Başla', 'btn primary', () => start('ai')));
@@ -483,7 +487,7 @@ class Renderer {
     if (tutDone && this.tutorial) {
       row.classList.add('three');
       row.append(button('🎓 Öğretici', 'btn plain', () => {
-        if (inGame && !g.over && !confirm('Mevcut oyun bitsin mi?')) return;
+        if (inGame && !g.over && !confirm(quitMsg())) return;
         this.tutorial.start();
       }));
     }
@@ -619,6 +623,52 @@ class Renderer {
     this.showModal(wrap, false);
   }
 
+  /** Menüdeki dereceli kutusu: lig, puan, sıradaki rakip ve olası kazanç/kayıp. */
+  rankedBox(onPlay) {
+    const s = Ranked.load(), L = Ranked.league(s.rating), next = Ranked.nextLeague(s.rating), pv = Ranked.preview(s);
+    const box = h('div', 'mode-box ranked-box');
+    box.style.setProperty('--lg', L.color);
+    const head = h('div', 'rk-head');
+    head.append(h('span', 'rk-badge', L.icon), h('div', 'rk-league', `Dereceli · ${L.name}`), h('div', 'rk-rating', String(s.rating)));
+    box.append(head);
+    if (next) {
+      const bar = h('div', 'rk-bar'), fill = h('i');
+      fill.style.width = Math.max(4, Math.min(100, ((s.rating - L.min) / (next.min - L.min)) * 100)) + '%';
+      bar.append(fill);
+      box.append(bar, h('div', 'rk-sub', `${next.icon} ${next.name} ligine ${next.min - s.rating} puan`));
+    }
+    box.append(h('div', 'rk-sub', `Sıradaki rakip: ${DIFF_LABEL[pv.diff]} · kazanırsan +${pv.win}, kaybedersen ${String(pv.loss).replace('-', '−')}`));
+    if (s.games) box.append(h('div', 'rk-sub', `${s.wins} galibiyet · ${s.losses} yenilgi${s.draws ? ` · ${s.draws} berabere` : ''} · en yüksek ${s.peak}`));
+    box.append(button('Dereceli Oyna', 'btn primary', onPlay));
+    if (Leaderboard.available()) box.append(button('📊 Arkadaşlarla sıralama', 'btn plain', () => Leaderboard.show()));
+    return box;
+  }
+
+  /** Oyun sonu: puan değişimi (sayarak) ve lig atlama/düşme. */
+  ratingResult(r) {
+    const box = h('div', 'rk-result' + (r.delta >= 0 ? ' up' : ' down'));
+    box.style.setProperty('--lg', r.to.color);
+    const num = h('b', 'rk-num', String(r.before));
+    const delta = h('span', 'rk-delta', (r.delta >= 0 ? '+' : '−') + Math.abs(r.delta));
+    const line = h('div', 'rk-line');
+    line.append(h('span', 'rk-badge', r.to.icon), h('span', null, `${r.to.name} · `), num, delta);
+    box.append(line);
+    if (r.from.name !== r.to.name) {
+      const upL = r.after > r.before;
+      box.append(h('div', 'rk-promo', upL ? `Yeni lig: ${r.to.name} ${r.to.icon}` : `${r.to.name} ligine düştün`));
+      if (upL) setTimeout(() => Sound.play('win'), 900);
+    }
+    // sayıyı yavaşça hedefe say
+    const t0 = performance.now(), dur = 900;
+    const tick = (t) => {
+      const k = Math.min(1, (t - t0) / dur);
+      num.textContent = String(Math.round(r.before + (r.after - r.before) * (1 - Math.pow(1 - k, 3))));
+      if (k < 1) requestAnimationFrame(tick);
+    };
+    setTimeout(() => requestAnimationFrame(tick), 350);
+    return box;
+  }
+
   showGameOver(d) {
     if (!(this.tutorial && this.tutorial.active)) Ads.gameFinished();
     const wrap = h('div', 'sheet');
@@ -658,8 +708,9 @@ class Renderer {
       info.append(row);
     }
     wrap.append(info);
+    if (d.rating) wrap.append(this.ratingResult(d.rating));
     wrap.append(
-      button('Tekrar Oyna', 'btn primary', async () => { this.hideModal(); await Ads.betweenGames(); this.game.newGame({ mode: d.mode, difficulty: d.difficulty }); }),
+      button(d.ranked ? 'Yeni Dereceli Maç' : 'Tekrar Oyna', 'btn primary', async () => { this.hideModal(); await Ads.betweenGames(); this.game.newGame({ mode: d.mode, difficulty: d.difficulty, ranked: d.ranked }); }),
       button('Ana Menü', 'btn plain', () => this.showMenu(false)),
     );
     this.showModal(wrap, false);
