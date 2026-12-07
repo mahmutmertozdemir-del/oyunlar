@@ -1,0 +1,9 @@
+AddType application/manifest+json .webmanifest
+AddType audio/mpeg .mp3
+AddType audio/wav .wav
+<IfModule mod_headers.c>
+  Header set X-Robots-Tag "noindex, nofollow"
+  <FilesMatch "^(index\.html|sw\.js|manifest\.webmanifest)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>

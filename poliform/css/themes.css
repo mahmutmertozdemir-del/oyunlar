@@ -1,0 +1,167 @@
+/* =====================================================================
+ * themes.css — Tema geçersiz kılmaları
+ * Temel stil (Akrilik) style.css'te. Her tema değişkenleri ve gereken
+ * birkaç kuralı ezer. Parça renkleri js/theme.js paletinden gelir.
+ * Not: .blk kutu gölgesi JS'te satır içi verilir; temalar gerekirse
+ * !important ile değiştirir.
+ * ===================================================================== */
+
+/* ======================= GECE NEON ======================= */
+[data-theme="neon"] {
+  --bg: #0E1020; --ink: #EEF0FF; --muted: #8A90BC; --on-ink: #0E1020;
+  --white-card: #1A1E3A; --white-hole: #252A50; --white-edge: #0A0C1A;
+  --black-card: #07080F; --black-hole: #171A30; --black-edge: #000;
+  --panel: #161A33; --panel-2: #20254A; --tool-edge: #0A0C1A; --slot-line: #2E3566;
+  --accent: #FFD23F;
+}
+[data-theme="neon"] body {
+  background: radial-gradient(ellipse at 50% 0%, #1E2350 0%, #0E1020 60%) fixed;
+}
+[data-theme="neon"] .card.white { box-shadow: 0 0 0 1px #343C7A, 0 6px 18px rgba(0,0,0,.5); }
+[data-theme="neon"] .card.black { box-shadow: 0 0 0 1px #5B2C8F, 0 0 14px rgba(155,80,255,.25); }
+[data-theme="neon"] .blk {
+  background-image: none;
+  box-shadow: 0 0 6px var(--pc), 0 0 1px #fff inset !important;
+  filter: saturate(1.2);
+}
+[data-theme="neon"] .hand-piece .piece, [data-theme="neon"] .grid .piece.placed { filter: drop-shadow(0 0 4px var(--pc)); }
+[data-theme="neon"] .tb-actions span.on { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+[data-theme="neon"] .tool.gold { background: #3A3210; color: var(--accent); box-shadow: 0 2px 0 #000; }
+[data-theme="neon"] .tool.active { background: var(--accent); color: #111; }
+[data-theme="neon"] .btn.gold { color: #111; }
+[data-theme="neon"] .fx-points { color: var(--accent); text-shadow: 0 0 12px var(--accent); }
+[data-theme="neon"] #rival.active { background: #232966; }
+[data-theme="neon"] #waitBar, [data-theme="neon"] #masterBar { background: #232966; color: #C7CBFF; }
+[data-theme="neon"] .coach-text b { color: var(--accent); }
+
+/* ======================= AHŞAP MASA ======================= */
+[data-theme="ahsap"] {
+  --bg: #7A4E2A; --ink: #3A2616; --muted: #8C6E4E; --on-ink: #FBF3E1;
+  --white-card: #F6EBD3; --white-hole: #E3D2AE; --white-edge: #C9B38A;
+  --black-card: #3D2A1C; --black-hole: #54402E; --black-edge: #24170E;
+  --panel: #F6EBD3; --panel-2: #EADBB8; --tool-edge: #C9B38A; --slot-line: rgba(255,240,210,.35);
+  --accent: #D9922E;
+  --font: Georgia, "Times New Roman", serif;
+}
+[data-theme="ahsap"] body {
+  background:
+    repeating-linear-gradient(92deg, rgba(0,0,0,.05) 0 2px, transparent 2px 9px),
+    repeating-linear-gradient(88deg, rgba(255,255,255,.04) 0 1px, transparent 1px 23px),
+    linear-gradient(180deg, #8A5A32, #6E4524);
+}
+[data-theme="ahsap"] #topbar .tb-round, [data-theme="ahsap"] .sec-title { color: #FBEBCB; }
+[data-theme="ahsap"] .slot.empty::after { color: rgba(255,240,210,.5); }
+[data-theme="ahsap"] .blk {
+  background-image:
+    repeating-linear-gradient(90deg, rgba(255,255,255,.07) 0 2px, transparent 2px 6px),
+    linear-gradient(180deg, rgba(255,255,255,.18), rgba(0,0,0,.08));
+}
+[data-theme="ahsap"] .card { border-radius: 8px; }
+[data-theme="ahsap"] .card.white { box-shadow: 0 3px 0 var(--white-edge), 0 8px 16px rgba(40,20,5,.35); }
+[data-theme="ahsap"] .card.black { box-shadow: 0 3px 0 var(--black-edge), 0 8px 16px rgba(40,20,5,.45); }
+[data-theme="ahsap"] #dock { border-radius: 14px 14px 0 0; }
+[data-theme="ahsap"] .logo { letter-spacing: 3px; }
+
+/* ======================= ÇİNİ ======================= */
+[data-theme="cini"] {
+  --bg: #F4EFE3; --ink: #12355F; --muted: #7C8BA0; --on-ink: #FFFDF7;
+  --white-card: #FFFDF7; --white-hole: #EAE3D1; --white-edge: #D7CDB5;
+  --black-card: #163A68; --black-hole: #22507F; --black-edge: #0D2647;
+  --panel: #FFFDF7; --panel-2: #EFE8D8; --tool-edge: #D7CDB5; --slot-line: #C9BFA6;
+  --accent: #C8372D;
+  --font: Georgia, "Times New Roman", serif;
+}
+[data-theme="cini"] body {
+  background-color: #F4EFE3;
+  background-image:
+    radial-gradient(circle at 50% 50%, rgba(30,91,168,.10) 0 3px, transparent 4px),
+    radial-gradient(circle at 0 0, rgba(26,154,168,.10) 0 2px, transparent 3px);
+  background-size: 26px 26px, 26px 26px;
+  background-position: 0 0, 13px 13px;
+}
+[data-theme="cini"] .card.white { box-shadow: 0 0 0 2px #1E5BA8 inset, 0 0 0 5px var(--white-card) inset, 0 0 0 6px rgba(30,91,168,.35) inset, 0 3px 0 var(--white-edge); }
+[data-theme="cini"] .card.black { box-shadow: 0 0 0 2px #E2B23E inset, 0 3px 0 var(--black-edge); }
+[data-theme="cini"] .card.mini { box-shadow: 0 0 0 1.5px #1E5BA8 inset, 0 2px 0 var(--white-edge); }
+[data-theme="cini"] .card.black.mini { box-shadow: 0 0 0 1.5px #E2B23E inset, 0 2px 0 var(--black-edge); }
+[data-theme="cini"] .blk { background-image: radial-gradient(circle at 50% 40%, rgba(255,255,255,.28), transparent 65%); }
+/* her karede küçük beyaz çini motifi */
+[data-theme="cini"] .blk::after {
+  content: ''; position: absolute; left: 50%; top: 50%; width: 34%; height: 34%;
+  transform: translate(-50%, -50%) rotate(45deg);
+  border: 1.5px solid rgba(255,255,255,.75); border-radius: 2px;
+}
+[data-theme="cini"] .reward .blk::after, [data-theme="cini"] .rv-slot .blk::after { display: none; }
+[data-theme="cini"] .pts::before { color: #C8372D; }
+[data-theme="cini"] .tb-actions span.on { background: #C8372D; box-shadow: 0 2px 0 #8E2119; }
+[data-theme="cini"] .tool.gold { background: #F7E3B5; box-shadow: 0 2px 0 #D6B66A; }
+[data-theme="cini"] .coach-text b { color: #C8372D; }
+[data-theme="cini"] .fx-points { color: #C8372D; text-shadow: 0 3px 0 #7E1E16; }
+
+/* ======================= RETRO PİKSEL ======================= */
+[data-theme="piksel"] {
+  --bg: #1A1C2C; --ink: #F4F4F4; --muted: #94B0C2; --on-ink: #1A1C2C;
+  --white-card: #F4F4F4; --white-hole: #C2C3C7; --white-edge: #000;
+  --black-card: #333C57; --black-hole: #566C86; --black-edge: #000;
+  --panel: #29366F; --panel-2: #3B4A86; --tool-edge: #000; --slot-line: #566C86;
+  --accent: #FFCD75; --radius: 0px;
+  --font: "Courier New", ui-monospace, monospace;
+}
+[data-theme="piksel"] * { border-radius: 0 !important; }
+[data-theme="piksel"] body { font-weight: 700; }
+[data-theme="piksel"] .card { border: 3px solid #000; box-shadow: 4px 4px 0 #000 !important; }
+[data-theme="piksel"] .card.mini { border-width: 2px; box-shadow: 2px 2px 0 #000 !important; }
+[data-theme="piksel"] .card.white { color: #1A1C2C; }
+[data-theme="piksel"] .cell.hole::after { box-shadow: inset 2px 2px 0 rgba(0,0,0,.35) !important; }
+[data-theme="piksel"] .blk {
+  background-image: none;
+  box-shadow: inset -3px -3px 0 rgba(0,0,0,.35), inset 3px 3px 0 rgba(255,255,255,.4) !important;
+}
+[data-theme="piksel"] .piece.placed, [data-theme="piksel"] .hand-piece .piece { filter: drop-shadow(2px 2px 0 #000); }
+[data-theme="piksel"] .tool, [data-theme="piksel"] .btn, [data-theme="piksel"] .tb-score,
+[data-theme="piksel"] .icon-btn, [data-theme="piksel"] .hand-piece { border: 2px solid #000; box-shadow: 3px 3px 0 #000; }
+[data-theme="piksel"] .tool { color: var(--ink); }
+[data-theme="piksel"] .tool.gold { background: #B13E53; color: #fff; }
+[data-theme="piksel"] .tool.active { background: var(--accent); color: #1A1C2C; }
+[data-theme="piksel"] .tb-actions span { border: 2px solid #000; }
+[data-theme="piksel"] .tb-actions span.on { background: var(--accent); box-shadow: none; }
+[data-theme="piksel"] .hand-piece.sel { box-shadow: 0 0 0 3px var(--accent), 3px 3px 0 #000; }
+[data-theme="piksel"] #rival.active { background: #3B5DC9; }
+[data-theme="piksel"] #waitBar, [data-theme="piksel"] #masterBar { background: #3B5DC9; color: #fff; }
+[data-theme="piksel"] .sec-title, [data-theme="piksel"] .tb-round, [data-theme="piksel"] .logo { text-transform: uppercase; }
+[data-theme="piksel"] .fx-points { color: var(--accent); text-shadow: 3px 3px 0 #000; }
+[data-theme="piksel"] .coach-text b { color: #B13E53; }
+[data-theme="piksel"] .coach-bubble { color: #1A1C2C; background: #F4F4F4; border: 3px solid #000; }
+
+/* ======================= BAUHAUS ======================= */
+[data-theme="bauhaus"] {
+  --bg: #F2EFE8; --ink: #111; --muted: #6D6A64; --on-ink: #F2EFE8;
+  --white-card: #FFFFFF; --white-hole: #ECE8DF; --white-edge: #111;
+  --black-card: #1A1A1A; --black-hole: #3A3A3A; --black-edge: #111;
+  --panel: #FFFFFF; --panel-2: #ECE8DF; --tool-edge: #111; --slot-line: #111;
+  --accent: #D7262E; --radius: 4px;
+  --font: "Trebuchet MS", "Segoe UI", sans-serif;
+}
+[data-theme="bauhaus"] body {
+  background:
+    radial-gradient(circle at 92% 8%, rgba(242,194,48,.35) 0 60px, transparent 61px),
+    radial-gradient(circle at 4% 96%, rgba(30,90,168,.18) 0 90px, transparent 91px),
+    #F2EFE8;
+}
+[data-theme="bauhaus"] .card { border: 2.5px solid #111; box-shadow: 4px 4px 0 #111 !important; }
+[data-theme="bauhaus"] .card.mini { border-width: 2px; box-shadow: 2px 2px 0 #111 !important; }
+[data-theme="bauhaus"] .blk { background-image: none; box-shadow: none !important; border-radius: 0 !important; }
+[data-theme="bauhaus"] .piece { outline: 2px solid transparent; }
+[data-theme="bauhaus"] .piece.placed, [data-theme="bauhaus"] .hand-piece .piece { filter: drop-shadow(1.5px 1.5px 0 #111) drop-shadow(-0.5px -0.5px 0 #111); }
+[data-theme="bauhaus"] .cell.hole::after { border-radius: 50% !important; box-shadow: none !important; }
+[data-theme="bauhaus"] .tool, [data-theme="bauhaus"] .tb-score, [data-theme="bauhaus"] .icon-btn { border: 2px solid #111; box-shadow: 2px 2px 0 #111; border-radius: 4px; }
+[data-theme="bauhaus"] .tool.gold { background: #F2C230; }
+[data-theme="bauhaus"] .tool.active { background: #D7262E; color: #fff; }
+[data-theme="bauhaus"] .tb-actions span { border-radius: 0; border: 2px solid #111; background: transparent; box-shadow: none; }
+[data-theme="bauhaus"] .tb-actions span.on { background: #D7262E; box-shadow: none; }
+[data-theme="bauhaus"] .tb-actions span:nth-child(2).on { background: #F2C230; }
+[data-theme="bauhaus"] .tb-actions span:nth-child(3).on { background: #1E5AA8; }
+[data-theme="bauhaus"] .pts::before { color: #D7262E; }
+[data-theme="bauhaus"] .slot { border-style: solid; border-width: 2px; border-color: rgba(17,17,17,.25); }
+[data-theme="bauhaus"] .logo { font-weight: 900; letter-spacing: 8px; }
+[data-theme="bauhaus"] .fx-points { color: #D7262E; text-shadow: 3px 3px 0 #111; }
+[data-theme="bauhaus"] .coach-text b { color: #D7262E; }

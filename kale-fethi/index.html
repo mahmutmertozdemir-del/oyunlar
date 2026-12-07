@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#3a1f12">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Kale Fethi</title>
+  <link rel="stylesheet" href="css/fontlar.css">
+  <link rel="stylesheet" href="css/stil.css">
+</head>
+<body>
+  <canvas id="oyun"></canvas>
+
+  <!-- Oyun içi üst bar -->
+  <div id="hud">
+    <div class="hud-sol">
+      <button id="btnDuraklat" class="yuvarlak" aria-label="Duraklat">❚❚</button>
+      <button id="btnYeniden" class="yuvarlak" aria-label="Yeniden başla">↻</button>
+      <span id="bolumAdi"></span>
+    </div>
+    <div class="hud-sag"><span class="etiket">PUAN</span><span id="puan">0</span></div>
+  </div>
+
+  <!-- Oyun içi bonuslar -->
+  <div id="bonuslar">
+    <button class="bonus" data-bonus="top" title="Sultan'ın Top Ateşi"><span class="ikon">💣</span><span class="bad">Sultan</span><b>0</b></button>
+    <button class="bonus" data-bonus="ok" title="Paşa'nın Ok Yağmuru"><span class="ikon">🏹</span><span class="bad">Paşa</span><b>0</b></button>
+    <button class="bonus" data-bonus="asker" title="Ekstra Yeniçeri"><span class="ikon">➕</span><span class="bad">Asker</span><b>0</b></button>
+  </div>
+  <div id="akceRozet">🪙 <span id="akceSayi">0</span></div>
+  <div id="bildirim"></div>
+
+  <!-- Ana menü -->
+  <section id="menu" class="ekran">
+    <div class="logo">
+      <div class="logo-ust"><span id="hilal">☾</span> ✦</div>
+      <h1>Kale Feth<span class="i-nokta">I</span></h1>
+      <p>Sapanı ger, askerini fırlat, kaleyi yık!</p>
+    </div>
+    <button id="btnBasla" class="buyuk-btn">Sefere Başla</button>
+    <div class="satir">
+      <button id="btnCark" class="orta-btn">🎡 Çark-ı Felek</button>
+      <button id="btnCarsi" class="orta-btn">🛒 Çarşı</button>
+    </div>
+    <button id="btnSes" class="yuvarlak kose" aria-label="Ses">🔊</button>
+  </section>
+
+  <!-- Sefer haritası -->
+  <section id="harita" class="ekran">
+    <header><button id="btnHaritaGeri" class="yuvarlak">‹</button><h2>Sefer Haritası</h2></header>
+    <div id="ulkeler"></div>
+  </section>
+
+  <!-- Bölüm seçimi -->
+  <section id="bolumler" class="ekran">
+    <header><button id="btnBolumGeri" class="yuvarlak">‹</button><h2 id="bolumBaslik"></h2></header>
+    <p id="bolumHikaye" class="hikaye"></p>
+    <div id="bolumListe"></div>
+  </section>
+
+  <!-- Gizli bölümler -->
+  <section id="gizliEkran" class="ekran">
+    <header><button id="btnGizliGeri" class="yuvarlak">‹</button><h2>✦ Gizli Bölümler</h2></header>
+    <p class="hikaye">Sefer yolunda saklı köşeler var. İpuçlarını takip et!</p>
+    <div id="gizliListe" class="bolum-liste"></div>
+  </section>
+
+  <!-- Çark-ı Felek -->
+  <section id="cark" class="ekran">
+    <header><button id="btnCarkGeri" class="yuvarlak">‹</button><h2>Çark-ı Felek</h2></header>
+    <div class="cark-govde">
+      <div class="cark-alan"><div class="cark-ok"></div><canvas id="carkTuval" width="560" height="560"></canvas></div>
+      <div class="cark-yan">
+        <p id="carkBilgi"></p>
+        <button id="btnCevir" class="buyuk-btn">Çevir</button>
+        <p id="carkSonuc"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Çarşı -->
+  <section id="carsi" class="ekran">
+    <header><button id="btnCarsiGeri" class="yuvarlak">‹</button><h2>Çarşı</h2>
+      <div class="sekmeler"><button class="sekme" data-sekme="esya">Bonuslar</button><button class="sekme" data-sekme="sapan">Sapanlar</button><button class="sekme" data-sekme="asker">Kostümler</button><button class="sekme" data-sekme="akce">Akçe</button></div>
+    </header>
+    <div id="carsiListe"></div>
+  </section>
+
+  <!-- Duraklat -->
+  <section id="duraklat" class="ekran pencere">
+    <div class="kart">
+      <h2>Mola</h2>
+      <button id="btnDevam" class="buyuk-btn">Devam</button>
+      <div class="satir">
+        <button id="btnDurYeniden" class="orta-btn">Yeniden</button>
+        <button id="btnDurHarita" class="orta-btn">Bölümler</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sonuç -->
+  <section id="sonuc" class="ekran pencere">
+    <div class="kart">
+      <h2 id="sonucBaslik"></h2>
+      <div id="sonucYildiz"></div>
+      <p id="sonucAlt"></p>
+      <div class="sonuc-puan"><span class="etiket">PUAN</span><span id="sonucPuan">0</span></div>
+      <p id="sonucAkce"></p>
+      <button id="btnEkAsker" class="orta-btn vurgu">➕ Yeniçeri ile Devam</button>
+      <div class="satir">
+        <button id="btnSonucHarita" class="orta-btn">Bölümler</button>
+        <button id="btnTekrar" class="orta-btn">Tekrar</button>
+        <button id="btnSonraki" class="orta-btn vurgu">Sonraki ›</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Yeni asker tanıtımı -->
+  <div id="tanitim">
+    <div class="kart">
+      <div class="yeni">YENİ ASKER</div>
+      <canvas id="tanitimResim" width="240" height="240"></canvas>
+      <h2 id="tanitimAd"></h2>
+      <p id="tanitimMetin"></p>
+      <button id="btnTanitimTamam" class="buyuk-btn">Anladım</button>
+    </div>
+  </div>
+
+  <!-- Günlük giriş ödülü -->
+  <div id="gunluk">
+    <div class="kart">
+      <div class="yeni">GÜNLÜK ÖDÜL</div>
+      <h2 id="gunlukBaslik"></h2>
+      <div id="gunlukGunler"></div>
+      <p id="gunlukNot"></p>
+      <button id="btnGunlukAl" class="buyuk-btn">Ödülü Al</button>
+    </div>
+  </div>
+
+  <div id="dondur"><div>📱↻<p>Telefonu yan çevir</p></div></div>
+
+  <script src="vendor/matter.min.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/ses.js"></script>
+  <script src="js/cizim.js"></script>
+  <script src="js/oyun.js"></script>
+</body>
+</html>
