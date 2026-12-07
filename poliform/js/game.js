@@ -206,6 +206,18 @@ class Game {
     return { ok: true };
   }
 
+  /** Yalnız öğretici için: karttaki son parçayı geri al, aksiyonu iade et. */
+  undoPlace(slot) {
+    if (!this.tutorial) return;
+    const card = this.cur.slots[slot];
+    const last = card && card.placed.pop();
+    if (!last) return;
+    last.cells.forEach(([r, c]) => { card.grid[r][c].piece = null; });
+    this.cur.hand.push(last.piece);
+    this.actions++;
+    this.emit('change');
+  }
+
   /** Parça Yükselt: elindeki parçayı stoktaki 1 seviye büyük parçayla değiştir. */
   upgrade(uid, newType) {
     const err = this._guard(); if (err) return this._fail(err);

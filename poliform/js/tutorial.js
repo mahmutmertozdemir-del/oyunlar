@@ -69,7 +69,10 @@ const STEPS = [
   },
   {
     targets: T$.slotsAndDock,
-    text: 'Harika! İpucu: seçili parçaya <b>dokun → döndür</b>, <b>çift dokun → ters çevir</b>.<br>Şimdi <b>sarı Tekli</b> parçayı kalan boşluğa koy ve kartı tamamla.',
+    // ilk konan parçaya göre: İkili kondu → Tekli kalır; Tekli kondu → İkili kalır
+    text: (g) => g.human.hand.some((p) => p.type === 'D2')
+      ? 'Güzel! Şimdi <b>yeşil İkili</b> parçayı kalan iki boşluğa koy. Yatay duruyorsa parçaya <b>dokun → döndür</b>.'
+      : 'Harika! İpucu: seçili parçaya <b>dokun → döndür</b>, <b>çift dokun → ters çevir</b>.<br>Şimdi <b>sarı Tekli</b> parçayı kalan boşluğa koy ve kartı tamamla.',
     wait: 'complete',
     bubble: 'top',
   },
@@ -108,6 +111,8 @@ const STEPS = [
   },
 ];
 
+const MISTAKE_TEXT = `<b>Hoppala, bu kart artık dolmaz!</b> Kalan boşluklar elindeki parçalara uymuyor (ör. Tekli köşeye konunca kalan iki kare yan yana olmuyor, İkili sığmıyor).<br><b>Geri al</b>'a bas, sonra önce <b>yeşil İkili</b>'yi yan yana iki kareye koy.`;
+
 class Tutorial {
   constructor(game, renderer) {
     this.g = game;
@@ -145,6 +150,7 @@ class Tutorial {
 
   /* ---------- akış ---------- */
   start() {
+    this.mistake = null;
     this.r.hideModal();
     this.g.newGame(TUTORIAL_SETUP);
     this.active = true;
@@ -154,6 +160,7 @@ class Tutorial {
   }
 
   stop() {
+    this.mistake = null;
     this.active = false;
     this.layer.classList.add('hidden');
   }
@@ -168,9 +175,18 @@ class Tutorial {
 
   show() {
     const s = STEPS[this.i];
-    this.textEl.innerHTML = s.text;
+    this.textEl.innerHTML = typeof s.text === 'function' ? s.text(this.g) : s.text;
     this.btnRow.innerHTML = '';
-    if (s.finish) {
+    if (this.mistake != null) {
+      this.textEl.innerHTML = MISTAKE_TEXT;
+      // pointerup da dinlenir: sürüklemeden hemen sonraki hızlı dokunuşta tarayıcı click üretmeyebilir
+      const undoBtn = button('↶ Geri al', 'btn primary sm', () => this.undo());
+      undoBtn.addEventListener('pointerup', () => this.undo());
+      this.btnRow.append(
+        undoBtn,
+        button('Öğreticiyi geç', 'btn plain sm', () => this.finish(true)),
+      );
+    } else if (s.finish) {
       this.btnRow.append(
         button('Rakibe Karşı Oyna', 'btn primary sm', () => { this.finish(false); this.g.newGame({ mode: 'ai', difficulty: 'easy' }); }),
         button('Bu oyuna devam et', 'btn plain sm', () => this.finish(false)),
@@ -198,10 +214,49 @@ class Tutorial {
     }
   }
 
-  _onEvent(evt) {
+  _onEvent(evt, d) {
     if (!this.active) return;
     const s = STEPS[this.i];
+    // Yerleştirme adımlarında kart artık tamamlanamıyorsa (ör. Tekli köşeye kondu,
+    // kalan iki boşluk yan yana değil) oyuncuyu takılı bırakma: geri almayı öner.
+    if (evt === 'placed' && (s.wait === 'placed' || s.wait === 'complete')
+        && !Tutorial.canFinish(d.card, this.g.human.hand)) {
+      this.mistake = d.slot;
+      this.show();
+      return;
+    }
     if (s.wait === evt) this.next();
+  }
+
+  undo() {
+    if (this.mistake == null) return;      // click + pointerup çift tetiklemesin
+    this.g.undoPlace(this.mistake);
+    this.mistake = null;
+    this.i = STEPS.findIndex((x) => x.wait === 'placed');
+    this.show();
+  }
+
+  /** Kartın boş kareleri eldeki parçalarla tam doldurulabilir mi? (küçük arama) */
+  static canFinish(card, hand) {
+    const free = new Set();
+    card.grid.forEach((row, r) => row.forEach((c, k) => { if (c.hole && !c.piece) free.add(r * 100 + k); }));
+    const go = (pieces) => {
+      if (!free.size) return true;
+      const first = Math.min(...free), fr = Math.floor(first / 100), fc = first % 100;
+      for (let i = 0; i < pieces.length; i++) {
+        for (const o of AI.orientations(pieces[i].type)) {
+          // parçanın ilk hücresi (okuma sırası) ilk boş kareye oturmalı
+          const keys = o.cells.map(([r, c]) => (r - o.cells[0][0] + fr) * 100 + (c - o.cells[0][1] + fc));
+          if (!keys.every((x) => free.has(x))) continue;
+          keys.forEach((x) => free.delete(x));
+          const ok = go(pieces.filter((_, j) => j !== i));
+          keys.forEach((x) => free.add(x));
+          if (ok) return true;
+        }
+      }
+      return false;
+    };
+    return go(hand);
   }
 
   /* ---------- yerleşim: spotlight + balon ---------- */
@@ -210,7 +265,7 @@ class Tutorial {
     const s = STEPS[this.i];
     const els = (s.targets ? s.targets() : []).filter(Boolean);
     const W = window.innerWidth, H = window.innerHeight;
-    const interactive = !!s.wait;
+    const interactive = !!s.wait && this.mistake == null;
     this.full.style.display = interactive ? 'none' : 'block';
 
     let rect = null;
