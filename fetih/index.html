@@ -12,11 +12,60 @@
 <meta name="apple-mobile-web-app-title" content="Fetih">
 <meta name="robots" content="noindex,nofollow">
 <title>Fetih</title>
-  <script type="module" crossorigin src="./assets/index-3rFFEHYN.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-g1GwVTwa.css">
+  <script type="module" crossorigin src="./assets/index-DAxkFSJj.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-D224dXux.css">
 </head>
 <body>
 <canvas id="gl"></canvas>
 <div id="ui"></div>
+<style>#boot{z-index:50;background:linear-gradient(#3b2a6b 0%,#a8487a 38%,#f08a4b 62%,#ffd27a 78%);flex-direction:column;align-items:center;font-family:system-ui,sans-serif;transition:opacity .45s;display:flex;position:fixed;inset:0;overflow:hidden}#boot.out{opacity:0;pointer-events:none}#boot .sun{background:radial-gradient(#fff4c2,#ffd27a00 68%);border-radius:50%;width:70vmin;height:70vmin;margin:-35vmin;position:absolute;top:52%;left:50%}#boot .logo-px{width:min(86vw,440px);margin-top:calc(9vh + env(safe-area-inset-top,0px));filter:drop-shadow(0 8px #2b1d3a66);animation:.7s cubic-bezier(.2,1.4,.4,1) bootin;position:relative}#boot .sub{color:#fff8e6;letter-spacing:.3em;text-shadow:0 2px #2b1d3a88;margin-top:10px;font-size:clamp(13px,3.6vw,17px);font-weight:800;position:relative}#boot .scene{width:min(100vw,82.6vh);height:62%;position:absolute;bottom:0;left:50%;transform:translate(-50%)}#boot .ground{background:linear-gradient(#7cae4a,#5f9a3a 30%);height:21vh;position:absolute;bottom:0;left:0;right:0}#boot .flag{transform-box:fill-box;transform-origin:0;animation:1.1s ease-in-out infinite alternate wave}#boot .man{animation:.5s ease-in-out infinite alternate bob}#boot .man:nth-of-type(2n){animation-delay:.25s}#boot .bar{left:50%;bottom:calc(5vh + env(safe-area-inset-bottom,0px));background:#2b1d3a;border:4px solid #2b1d3a;border-radius:22px;width:min(78vw,360px);height:44px;position:absolute;overflow:hidden;transform:translate(-50%);box-shadow:0 0 0 3px #fff8e6,0 8px 18px #0005}#boot .fill{background:linear-gradient(#5fd68f,#2fae66 55%,#1b7a45);border-radius:18px;width:6%;transition:width .5s ease-out;position:absolute;top:0;bottom:0;left:0}#boot .bar b{color:#fff;text-shadow:0 2px #0007;place-items:center;font-size:19px;font-weight:800;display:grid;position:absolute;inset:0}@keyframes wave{to{transform:skewY(-8deg)scaleX(.86)}}@keyframes bob{to{transform:translateY(-3px)}}@keyframes bootin{0%{opacity:0;transform:scale(.6)}}</style>
+<div id="boot" role="progressbar" aria-label="Fetih" aria-valuemin="0" aria-valuemax="100" aria-valuenow="5">
+<div class="sun"></div>
+<svg class="logo-px" id="bootLogo" viewBox="0 0 270 110" aria-hidden="true"></svg>
+<div class="sub" id="bootSub">ŞEHİRLERİ FETHET</div>
+<div class="ground"></div>
+<svg class="scene" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<path d="M0 190C60 160 120 175 200 165s140-20 200 5V300H0z" fill="#7cae4a"/><path d="M0 215c70-25 150-18 220-22s130 8 180 0V300H0z" fill="#5f9a3a"/>
+<g stroke="#3a2342" stroke-width="3" stroke-linejoin="round">
+<path d="M96 196V140h12v-8h10v8h10v-8h10v8h10v-8h10v8h10v-8h10v8h12v56z" fill="#e7c89a"/>
+<path d="M224 196V140h12v-8h10v8h10v-8h10v8h10v-8h10v8h12v56z" fill="#e7c89a"/>
+<path d="M70 200V108h10v-8h9v8h9v-8h9v8h9v-8h9v8h1v92z" fill="#f1d7ad"/><path d="M276 200V108h10v-8h9v8h9v-8h9v8h9v-8h9v8h1v92z" fill="#f1d7ad"/>
+<path d="M168 200V96h11v-9h10v9h11v-9h11v9h11v-9h10v9h1v104z" fill="#f6e2bd"/>
+<path d="M186 200v-34c0-18 30-18 30 0v34z" fill="#5a3324"/>
+<path d="M200 87V52M92 100V70M300 100V70" fill="none"/>
+<path class="flag" d="M200 52h34l-8 9 8 9h-34z" fill="#e23b3b"/><path class="flag" d="M92 70h24l-6 7 6 7H92z" fill="#e23b3b"/><path class="flag" d="M300 70h24l-6 7 6 7h-24z" fill="#e23b3b"/>
+<path d="M84 128h8v14h-8zM286 128h8v14h-8zM196 116h8v16h-8zM118 158h8v12h-8zM262 158h8v12h-8z" fill="#5a3324"/>
+</g>
+<g id="bootMen"></g>
+<g id="bootCubes"></g>
+</svg>
+<div class="bar"><i class="fill" id="bootFill"></i><b id="bootTxt">Yükleniyor</b></div>
+</div>
+<script>
+(function(){
+  var NS='http://www.w3.org/2000/svg',INK='#3a2342';
+  function r(g,x,y,w,h,f,extra){var e=document.createElementNS(NS,'rect');e.setAttribute('x',x);e.setAttribute('y',y);e.setAttribute('width',w);e.setAttribute('height',h);e.setAttribute('fill',f);if(extra)for(var k in extra)e.setAttribute(k,extra[k]);g.appendChild(e);return e}
+  function cube(g,x,y,s,c,hi){r(g,x,y,s,s,c,{rx:s*.18,stroke:INK,'stroke-width':s*.12});r(g,x+s*.16,y+s*.14,s*.68,s*.22,hi,{rx:s*.1,opacity:.75})}
+  var F={F:['######','######','##....','#####.','##....','##....','##....'],E:['######','######','##....','#####.','##....','######','######'],T:['######','######','..##..','..##..','..##..','..##..','..##..'],I:['####','.##.','.##.','.##.','.##.','.##.','####'],H:['##..##','##..##','##..##','######','##..##','##..##','##..##']};
+  var word=[['F','#ffc22e','#fff1b8'],['E','#ffc22e','#fff1b8'],['T','#ffc22e','#fff1b8'],['I','#ffffff','#ffffff'],['H','#ffc22e','#fff1b8']];
+  var lg=document.getElementById('bootLogo'),s=10,x=4,y=30;
+  word.forEach(function(w){var m=F[w[0]];for(var j=0;j<7;j++)for(var i=0;i<m[j].length;i++)if(m[j][i]=='#')cube(lg,x+i*s,y+j*s,s,w[1],w[2]);if(w[0]=='I')cube(lg,x+s*.75,y-2.3*s,s*1.5,'#e23b3b','#ff9a8a');x+=(m[0].length+1)*s});
+  lg.setAttribute('viewBox','0 0 '+(x-s+4)+' '+(y+7*s+4));
+  var cols=[['#e23b3b','#ff9a8a'],['#2f82dc','#9cc8ff'],['#2fae66','#a6f0c2'],['#ffc22e','#fff1b8'],['#8a46c8','#d4b0f4']],cb=document.getElementById('bootCubes');
+  for(var k=0;k<22;k++){var c=cols[(k*7)%5],sz=22+((k*13)%3)*6;cube(cb,-10+k*20+((k%2)*6),268-((k*5)%4)*6-sz/2,sz,c[0],c[1])}
+  var men=document.getElementById('bootMen'),hats=['#e23b3b','#2f82dc','#ffc22e','#2fae66','#8a46c8'];
+  for(var m=0;m<5;m++){var o=document.createElementNS(NS,'g');o.setAttribute('transform','translate('+(120+m*40)+' 226)');var g=document.createElementNS(NS,'g');g.setAttribute('class','man');o.appendChild(g);
+    r(g,-8,-4,16,18,hats[m],{rx:7,stroke:INK,'stroke-width':2.5});r(g,-7,-16,14,13,'#f2c08e',{rx:6,stroke:INK,'stroke-width':2.5});r(g,-7,-30,14,15,hats[m],{rx:3,stroke:INK,'stroke-width':2.5});r(g,-9,-17,18,4,INK,{rx:2});men.appendChild(o)}
+  var tr=(document.documentElement.lang='tr',(navigator.language||'tr').toLowerCase().indexOf('tr')===0);
+  try{var sv=JSON.parse(localStorage.getItem('fetih.save')||'null');if(sv&&sv.settings&&sv.settings.lang)tr=sv.settings.lang==='tr'}catch(e){}
+  if(!tr){document.getElementById('bootTxt').textContent='Loading';document.getElementById('bootSub').textContent='CONQUER THE CITIES'}
+  var box=document.getElementById('boot'),fill=document.getElementById('bootFill'),now=.06,done=false;
+  window.__boot=function(p){if(done)return;now=Math.max(now,p);fill.style.width=Math.round(now*100)+'%';box.setAttribute('aria-valuenow',Math.round(now*100));
+    if(p>=1){done=true;setTimeout(function(){box.classList.add('out');setTimeout(function(){box.remove()},500)},350)}};
+  // while a step runs the bar creeps forward a little, never past the next step
+  var creep=setInterval(function(){if(done){clearInterval(creep);return}var cap=now<.4?.36:now<.7?.66:.9;if(now<cap)window.__boot(Math.min(cap,now+.015))},180);
+  window.__boot(.12);
+})();
+</script>
 </body>
 </html>
