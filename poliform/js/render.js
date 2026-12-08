@@ -7,6 +7,7 @@
 'use strict';
 
 const $ = (id) => document.getElementById(id);
+const ONLINE_RANKED = false;   // online mod gelince açılacak
 const DIFF_LABEL = { easy: 'Kolay', normal: 'Normal', hard: 'Zor' };
 const PRIVACY_URL = 'https://mahmutmertozdemir-del.github.io/oyunlar/poliform/gizlilik.html';
 
@@ -469,7 +470,8 @@ class Renderer {
       g.newGame({ mode, difficulty: diff, ranked });
       if (ranked) this.toast('Dereceli maç: ipucu kapalı, yarıda bırakmak yenilgi sayılır.');
     };
-    wrap.append(this.rankedBox(() => start('ai', true)));
+    // Dereceli puan yalnız online maçlarda işleyecek (1.1); o zamana kadar kutu gizli.
+    if (ONLINE_RANKED) wrap.append(this.rankedBox(() => start('online', true)));
     const aiBox = h('div', 'mode-box');
     aiBox.append(h('div', 'mode-title', '🤖 Rakibe Karşı'), seg,
       button('Başla', 'btn primary', () => start('ai')));

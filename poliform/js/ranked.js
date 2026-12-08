@@ -1,6 +1,10 @@
 /* =====================================================================
  * ranked.js — Dereceli mod (ELO)
  *
+ * DURUM (2026-12-08): Mert kararı → puan yalnız ONLINE maçlarda işleyecek.
+ * Menüdeki kutu render.js ONLINE_RANKED=false ile gizli; online mod (1.1)
+ * gelince rakip puanı AI_RATING yerine karşı oyuncunun puanı olacak.
+ *
  * Oyuncunun puanı yapay zekâ rakiplerine karşı ELO ile hesaplanır.
  * Rakip seviyesi puana göre otomatik seçilir. Rakip puanları
  * bot-bot maçlarından ölçüldü (Zor, Normal'i ~%77 yener → ~210 fark;
