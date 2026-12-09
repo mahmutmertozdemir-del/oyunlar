@@ -6,7 +6,8 @@
  *     Açık bölgenin dışındaki dokunuşlar engellenir.
  *   • Konuşma balonu ne yapılacağını söyler.
  *   • Adım ya "İleri" ile, ya da oyuncu istenen şeyi yapınca
- *     (oyun olayı: cardTaken / placed / complete / upgraded) ilerler.
+ *     (oyun olayı: cardTaken / placed / complete / upgraded / masterStart / masterEnd) ilerler.
+ *   • `point` verilen adımlarda zıplayan bir 👇 işareti basılacak düğmeyi gösterir.
  * Adımlar STEPS dizisinde; metinleri değiştirmek veya adım eklemek kolay.
  * ===================================================================== */
 'use strict';
@@ -32,6 +33,8 @@ const T$ = {
   dock: () => [$('dock')],
   toolbar: () => [$('toolbar')],
   master: () => [$('btnMaster')],
+  whiteRow: () => [$('marketWhite')],
+  masterArea: () => [$('slots'), $('btnMaster')],
   take1End: () => [$('btnTake1'), $('btnEnd')],
 };
 
@@ -88,15 +91,50 @@ const STEPS = [
     text: '3 aksiyonun bitti, yeni tur başladı. Şimdi <b>Yükselt</b>: sarı <b>Tekli</b> parçaya dokunup seç, sonra <b>⬆ Yükselt</b>\'e bas ve İkili\'yi seç.',
     wait: 'upgraded',
     bubble: 'top',
+    // önce Tekli'yi, seçilince Yükselt düğmesini gösterir
+    point: (g, r) => {
+      const up = $('btnUpgrade');
+      const m1 = g.human.hand.find((p) => p.type === 'M1');
+      if (!m1 || (r.selectedUid === m1.uid && up && !up.disabled)) return up;
+      return document.querySelector(`#hand .hand-piece[data-uid="${m1.uid}"]`);
+    },
+  },
+  {
+    targets: T$.whiteRow,
+    text: 'Sıradaki güç: <b>★ Usta Hamlesi</b>. Onu denemek için birden fazla kartın olmalı. Bir <b>beyaz kart</b> al.',
+    wait: 'cardTaken',
+    point: () => document.querySelector('#marketWhite .mcard'),
+  },
+  {
+    targets: T$.whiteRow,
+    text: 'Bir kart daha al. <i>(Bu turun son aksiyonu; sonra yeni tur başlar.)</i>',
+    wait: 'cardTaken',
+    point: () => document.querySelector('#marketWhite .mcard'),
+  },
+  {
+    targets: T$.masterArea,
+    text: 'Yeni tur! Şimdi <b>★ Usta</b>\'ya bas. <b>Tek aksiyonla</b> her kartına 1\'er parça koyacaksın.',
+    wait: 'masterStart',
+    point: () => $('btnMaster'),
+    delay: 600,
+  },
+  {
+    targets: T$.slotsAndDock,
+    text: 'Her karta <b>1 parça</b> sürükle. Hepsine koyunca hamle kendiliğinden biter; erken bitirmek istersen <b>Bitti</b>\'ye bas.',
+    wait: 'masterEnd',
+    bubble: 'top',
+    point: (g) => (g.master && g.master.used.size ? $('btnMasterDone') : null),
+  },
+  {
+    targets: T$.slotsAndDock,
+    text: '<b>Usta Hamlesi tamam!</b> Normalde her parça 1 aksiyon; Usta Hamlesiyle hepsi <b>1 aksiyon</b>. Turda yalnız 1 kez kullanılır; kartın ne kadar çoksa o kadar güçlü.',
+    next: 'İleri',
+    bubble: 'top',
+    delay: 400,
   },
   {
     targets: T$.blackRow,
     text: '<b>Siyah kartlar</b> büyüktür ve <b>3–6 puan</b> verir ama genelde parça ödülü vermez. Strateji: önce beyazlarla parça topla, sonra siyahlarla puan topla.',
-    next: 'İleri',
-  },
-  {
-    targets: T$.master,
-    text: '<b>★ Usta Hamlesi</b> (turda 1 kez): tek aksiyonla <b>her kartına 1\'er parça</b> koyarsın. Birden fazla kartın varsa çok güçlüdür.',
     next: 'İleri',
   },
   {
@@ -126,10 +164,12 @@ class Tutorial {
       if (!this.g.tutorial) { this.stop(); return; }   // başka oyun başlatıldı
       this.layout();
     });
-    for (const evt of ['cardTaken', 'placed', 'complete', 'upgraded']) {
+    for (const evt of ['cardTaken', 'placed', 'complete', 'upgraded', 'masterStart', 'masterEnd']) {
       game.on(evt, (d) => this._onEvent(evt, d));
     }
     window.addEventListener('resize', () => this.active && this.layout());
+    // seçim bir oyun değişikliği değil: her dokunuştan sonra işaretin yeri yeniden hesaplanır
+    for (const t of ['pointerup', 'click']) document.addEventListener(t, () => { if (this.active) for (const ms of [60, 420]) setTimeout(() => this.active && this.layout(), ms); }, true);
   }
 
   /* ---------- DOM ---------- */
@@ -139,10 +179,11 @@ class Tutorial {
     this.blockers = [0, 1, 2, 3].map(() => h('div', 'coach-block'));
     this.full = h('div', 'coach-block full');       // bilgi adımlarında her şeyi kilitler
     this.bubble = h('div', 'coach-bubble');
+    this.finger = h('div', 'coach-finger hidden', '👇');
     this.textEl = h('div', 'coach-text');
     this.btnRow = h('div', 'coach-btns');
     this.bubble.append(this.textEl, this.btnRow);
-    L.append(this.hole, ...this.blockers, this.full, this.bubble);
+    L.append(this.hole, ...this.blockers, this.full, this.finger, this.bubble);
     document.body.append(L);
     // dokunuşlar engelleyicide kalsın, oyuna geçmesin
     [...this.blockers, this.full].forEach((b) => b.addEventListener('pointerdown', (e) => e.stopPropagation()));
@@ -225,6 +266,12 @@ class Tutorial {
       this.show();
       return;
     }
+    // Usta Hamlesi hiç parça konmadan bitirilirse (iptal) aksiyon harcanmaz: Usta'ya basma adımına dön
+    if (evt === 'masterEnd' && s.wait === 'masterEnd' && !(d && d.used)) {
+      this.i = STEPS.findIndex((x) => x.wait === 'masterStart');
+      this.show();
+      return;
+    }
     if (s.wait === evt) this.next();
   }
 
@@ -296,6 +343,15 @@ class Tutorial {
       this.blockers.forEach((x) => Object.assign(x.style, { left: 0, top: 0, width: W + 'px', height: H + 'px' }));
     }
     this.layer.classList.toggle('no-hole', !rect);
+
+    // basılacak düğmenin üstünde zıplayan işaret
+    const pt = this.mistake == null && s.point ? s.point(this.g, this.r) : null;
+    if (pt) {
+      const b = pt.getBoundingClientRect();
+      this.finger.classList.remove('hidden');
+      this.finger.style.left = b.left + b.width / 2 + 'px';
+      this.finger.style.top = b.top + 'px';
+    } else this.finger.classList.add('hidden');
 
     // balon: hedefin altına sığarsa alta, yoksa üste; hedef yoksa ortaya
     const bw = Math.min(340, W - 24);

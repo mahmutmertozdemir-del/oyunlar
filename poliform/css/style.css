@@ -358,6 +358,9 @@ button { font-family: inherit; cursor: pointer; }
 @keyframes bubblePop { from { transform: scale(.9); opacity: 0; } to { transform: none; opacity: 1; } }
 .coach.waiting .coach-bubble { opacity: 0; pointer-events: none; }
 .coach-text { font-size: 14.5px; line-height: 1.45; }
+.coach-finger { position: fixed; z-index: 2; font-size: 34px; line-height: 1; pointer-events: none; transform: translate(-50%, -100%); animation: coachTap .9s ease-in-out infinite; filter: drop-shadow(0 2px 3px rgba(0,0,0,.45)); }
+.coach-finger.hidden { display: none; }
+@keyframes coachTap { 0%, 100% { margin-top: -10px; } 50% { margin-top: 0; } }
 .coach-text b { color: #B86E00; }
 .coach-btns { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
 .coach-wait { font-size: 13px; font-weight: 800; color: #B86E00; }
