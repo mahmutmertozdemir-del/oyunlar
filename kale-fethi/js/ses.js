@@ -70,16 +70,21 @@ const Ses = (() => {
       const v = Math.min(0.35, 0.05 + guc * 0.004);
       if (mat === 'tas') { hisirti(0.12, 900, 2, v); ton(110, 0.1, 'sine', v * 0.8, 70); }
       else if (mat === 'kerpic') { hisirti(0.16, 500, 1, v); }
+      else if (mat === 'cini') { ton(1900, 0.07, 'triangle', v * 0.6, 1500); hisirti(0.05, 4000, 4, v * 0.4); }
       else { ton(220, 0.09, 'triangle', v, 120); hisirti(0.06, 1500, 3, v * 0.5); }
     },
     kirildi(mat) {
       if (mat === 'tas') { hisirti(0.35, 700, 0.7, 0.32, 200); ton(90, 0.25, 'sine', 0.2, 50); }
       else if (mat === 'kerpic') { hisirti(0.4, 400, 0.6, 0.32, 150); }
+      else if (mat === 'cini') { hisirti(0.3, 5000, 3, 0.22, 2500); ton(2300, 0.18, 'triangle', 0.1, 1700); ton(3100, 0.12, 'sine', 0.07, 2600, 0.04); }
+      else if (mat === 'barut') { ton(200, 0.08, 'square', 0.05, 120); }
       else { hisirti(0.25, 1200, 1.5, 0.28, 400); ton(160, 0.15, 'square', 0.06, 80); }
     },
     dusmanOldu() { ton(520, 0.35, 'triangle', 0.22, 160); ton(380, 0.3, 'sine', 0.12, 120, 0.05); },
     patlama() { hisirti(0.9, 300, 0.5, 0.6, 60); ton(70, 0.6, 'sine', 0.5, 30); },
     guc() { ton(660, 0.08, 'square', 0.08); ton(990, 0.12, 'square', 0.08, null, 0.06); },
+    gumbur(guc = 1) { hisirti(0.6 * guc + 0.2, 220, 0.5, 0.25 * guc + 0.1, 60); ton(55, 0.5, 'sine', 0.3 * guc, 35); },
+    ovgu(i = 0) { [523, 659, 784, 1046].slice(0, 2 + i).forEach((n, k) => ton(n, 0.16, 'triangle', 0.14, null, k * 0.09)); },
     tik() { ton(880, 0.05, 'triangle', 0.08); },
     yildiz(i) { ton(660 + i * 220, 0.25, 'triangle', 0.18, null, 0); },
     // Mehter havası tadında kısa zafer marşı

@@ -277,6 +277,8 @@ const Cizim = (() => {
     tahta: { dolgu: '#d98a3c', kenar: '#8a4a14' },
     tas: { dolgu: '#9fb3c4', kenar: '#5a6e82' },
     kerpic: { dolgu: '#e8c27e', kenar: '#a87c3a' },
+    cini: { dolgu: '#f4f1ea', kenar: '#1f5fa8' },
+    barut: { dolgu: '#8a5a2c', kenar: '#3a2a1a' },
   };
   function catlak(x, y, w, h, adet, q) {
     for (let i = 0; i < adet; i++) {
@@ -326,7 +328,65 @@ const Cizim = (() => {
     catlak(x, y, w, h, hasar, q);
     g.restore(); g.beginPath(); g.roundRect(x, y, w, h, 5); cizgi(4);
   }
-  const CATI_RENK = { tahta: ['#d84a32', '#b0321e', '#8a2414'], tas: ['#6f86a0', '#52677e', '#3a4c60'], kerpic: ['#e0a860', '#c48a44', '#9a6a30'] };
+  /* İznik çinisi: beyaz zemin, kobalt mavisi lale, turkuaz kenar. Çok kırılgan. */
+  function cini(x, y, w, h, hasar, seed) {
+    const q = rnd(seed);
+    g.beginPath(); g.roundRect(x, y, w, h, 5); g.fillStyle = '#f4f1ea'; g.fill();
+    g.save(); g.clip();
+    g.strokeStyle = '#2fa7b8'; g.lineWidth = 5; g.strokeRect(x + 2.5, y + 2.5, w - 5, h - 5);
+    const n = Math.max(1, Math.round(Math.max(w, h) / Math.max(30, Math.min(w, h))));
+    for (let i = 0; i < n; i++) {
+      const cx = w >= h ? x + (w * (i + 0.5)) / n : x + w / 2, cy = w >= h ? y + h / 2 : y + (h * (i + 0.5)) / n;
+      const s = Math.min(w, h, 60) * 0.32;
+      g.fillStyle = '#1f5fa8';
+      g.beginPath(); g.moveTo(cx, cy - s); g.quadraticCurveTo(cx + s * 0.9, cy - s * 0.2, cx, cy + s * 0.8); g.quadraticCurveTo(cx - s * 0.9, cy - s * 0.2, cx, cy - s); g.fill();
+      g.fillStyle = '#d8322a'; D(cx, cy + s * 0.05, s * 0.22); g.fill();
+    }
+    g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(x + 4, y + 4, w * 0.5, Math.max(3, h * 0.12));
+    if (hasar) { g.globalAlpha = 0.9; catlak(x, y, w, h, hasar + 1, q); g.globalAlpha = 1; }
+    g.restore(); g.beginPath(); g.roundRect(x, y, w, h, 5); cizgi(4);
+  }
+  /* Barut fıçısı */
+  function fici(x, y, w, h, hasar, seed, zaman) {
+    const yol = () => { g.beginPath(); g.moveTo(x + w * 0.12, y); g.lineTo(x + w * 0.88, y); g.quadraticCurveTo(x + w * 1.06, y + h / 2, x + w * 0.88, y + h); g.lineTo(x + w * 0.12, y + h); g.quadraticCurveTo(x - w * 0.06, y + h / 2, x + w * 0.12, y); g.closePath(); };
+    yol(); g.fillStyle = '#9a6430'; g.fill();
+    g.save(); g.clip();
+    g.strokeStyle = '#6a3e18'; g.lineWidth = 2;
+    for (let i = 1; i < 4; i++) { g.beginPath(); g.moveTo(x + (w * i) / 4, y); g.quadraticCurveTo(x + (w * i) / 4 + (i - 2) * 4, y + h / 2, x + (w * i) / 4, y + h); g.stroke(); }
+    g.fillStyle = '#4a4a52'; g.fillRect(x - 5, y + h * 0.16, w + 10, 6); g.fillRect(x - 5, y + h * 0.78, w + 10, 6);
+    g.fillStyle = '#d8322a'; g.beginPath(); g.roundRect(x + w * 0.18, y + h * 0.33, w * 0.64, h * 0.34, 4); g.fill();
+    g.fillStyle = '#1b1310'; g.font = `bold ${Math.round(h * 0.22)}px system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText('☠', x + w / 2, y + h * 0.51); g.textBaseline = 'alphabetic';
+    if (hasar) catlak(x, y, w, h, hasar, rnd(seed));
+    g.restore();
+    yol(); cizgi(3.5);
+    // fitil + kıvılcım
+    g.beginPath(); g.moveTo(x + w * 0.5, y); g.quadraticCurveTo(x + w * 0.62, y - 10, x + w * 0.7, y - 14); cizgi(3);
+    const k = 0.6 + 0.4 * Math.sin((zaman || 0) * 18 + seed);
+    g.fillStyle = '#ffd23f'; D(x + w * 0.7, y - 15, 4 * k + 2); g.fill();
+    g.fillStyle = '#ff7a1a'; D(x + w * 0.7, y - 15, 2 * k + 1); g.fill();
+  }
+  /* Yuvarlak: kütük (tahta) ya da taş gülle */
+  function yuvarlakCiz(r, mat, hasar, seed) {
+    const q = rnd(seed);
+    if (mat === 'tahta') {
+      D(0, 0, r); g.fillStyle = '#e8a860'; g.fill();
+      g.strokeStyle = '#b06a28'; g.lineWidth = 2.4;
+      for (let k = 0.75; k > 0.1; k -= 0.22) { D(0, 0, r * k); g.stroke(); }
+      g.fillStyle = '#8a4a14'; D(r * 0.05, -r * 0.03, r * 0.08); g.fill();
+      g.beginPath(); g.moveTo(0, 0); g.lineTo(r * 0.9, r * 0.25); g.strokeStyle = '#8a4a14'; g.lineWidth = 2; g.stroke();
+    } else {
+      D(0, 0, r); g.fillStyle = '#8fa2b4'; g.fill();
+      g.save(); D(0, 0, r); g.clip();
+      g.fillStyle = '#6f8396'; D(r * 0.35, r * 0.35, r * 0.9); g.fill();
+      g.fillStyle = '#c4d2de'; D(-r * 0.35, -r * 0.4, r * 0.35); g.fill();
+      g.fillStyle = '#5a6e82'; for (let i = 0; i < 4; i++) { D((q() - 0.5) * r * 1.2, (q() - 0.5) * r * 1.2, r * 0.09); g.fill(); }
+      g.restore();
+    }
+    if (hasar) { g.save(); D(0, 0, r); g.clip(); catlak(-r, -r, r * 2, r * 2, hasar, q); g.restore(); }
+    D(0, 0, r); cizgi(4);
+  }
+  const CATI_RENK = { cini: ['#2f8fc8', '#1f6aa8', '#f4f1ea'], tahta: ['#d84a32', '#b0321e', '#8a2414'], tas: ['#6f86a0', '#52677e', '#3a4c60'], kerpic: ['#e0a860', '#c48a44', '#9a6a30'] };
 
   /* ================= MANZARA ================= */
   function bulutCiz(x, y, s) {
@@ -425,7 +485,7 @@ const Cizim = (() => {
       dusmanCiz(0, 0, r, tema, o);
       g.restore();
     },
-    blok(cx, body) {
+    blok(cx, body, zaman = 0) {
       g = cx;
       const p = body.plugin, oran = p.hp / p.maxHp, hasar = oran < 0.33 ? 3 : oran < 0.66 ? 1 : 0;
       if (p.sekil === 'cati') {
@@ -442,8 +502,12 @@ const Cizim = (() => {
         return;
       }
       g.save(); g.translate(body.position.x, body.position.y); g.rotate(body.angle);
-      const f = p.mat === 'tas' ? tas : p.mat === 'kerpic' ? kerpic : tahta;
-      f(-p.w / 2, -p.h / 2, p.w, p.h, hasar, body.id * 31 + 7);
+      if (p.sekil === 'daire') yuvarlakCiz(p.w / 2, p.mat, hasar, body.id * 31 + 7);
+      else if (p.sekil === 'fici') fici(-p.w / 2, -p.h / 2, p.w, p.h, hasar, body.id * 31 + 7, zaman);
+      else {
+        const f = p.mat === 'tas' ? tas : p.mat === 'kerpic' ? kerpic : p.mat === 'cini' ? cini : tahta;
+        f(-p.w / 2, -p.h / 2, p.w, p.h, hasar, body.id * 31 + 7);
+      }
       g.restore();
     },
     tepe(cx, body, tema) {
