@@ -16,6 +16,8 @@ class Kurucu {
   fici(x, yb) { this.parcalar.push({ k: 'blok', sekil: 'fici', mat: 'barut', x, yb, w: 44, h: 56 }); return yb - 56; }
   // Yuvarlanan kütük ('tahta') ya da taş gülle ('tas')
   yuvarlak(mat, x, yb, r) { this.parcalar.push({ k: 'blok', sekil: 'daire', mat, x, yb, w: r * 2, h: r * 2 }); return yb - r * 2; }
+  // Su dolu hendek (x0..x1 arası): düşen düşman boğulur, blok batar, fıçı söner
+  hendek(x0, x1) { this.parcalar.push({ k: 'hendek', x: (x0 + x1) / 2, x0, x1 }); }
   // Düşman asker
   dusman(x, yb, r = 28, zirhli = false) { this.parcalar.push({ k: 'dusman', x, yb, r, zirhli }); }
   // Sabit toprak tepe
@@ -489,14 +491,20 @@ const GIZLI = [
     gok: ['#f48fb1', '#ffe4ef'], uzak: '#d18aa8', deniz: '#7fc8e8', tepeRenk: '#8fd45a', zeminRenk: '#7ccc4a', toprak: '#8a5a30',
     siluet: 'kubbe', lale: true, bayrak: ['#7a2a8a', '#f5b830'],
     dusman: { kask: 'kulah', c1: '#5a2a7a', c2: '#aab4c0' },
-    bolumler: [{ ad: "Sultan'ın Bahçesi", askerler: ['yeniceri', 'akinci', 'azap', 'yeniceri'], kur(b) {
-      let a = b.kat(1250, ZEMIN, 150, { dusman: true });
-      b.cati('tahta', 1250, a, 160, 45);
-      const t = b.tepe(1550, 420, 70);
-      let k = b.kule(1550, t, 2, 170, { dusman: true });
-      b.cati('tahta', 1550, k, 180, 50);
-      b.kutu('kerpic', 1820, ZEMIN, 50, 50);
-      b.dusman(1820, ZEMIN - 50);
+    bolumler: [{ ad: "Sultan'ın Bahçesi", askerler: ['yeniceri', 'akinci', 'azap', 'azap', 'yeniceri'], kur(b) {
+      // Üç bahçe tepesi, aralarında havuz gibi hendekler
+      b.hendek(960, 1060); b.hendek(1280, 1350); b.hendek(1590, 1660);
+      const t1 = b.tepe(1170, 220, 110);
+      let a = b.kat(1170, t1, 150, { mat: 'cini', ust: 'tahta', dusman: true });
+      b.cati('cini', 1170, a, 160, 45);
+      const t2 = b.tepe(1470, 240, 170);
+      let k = b.kule(1470, t2, 2, 170, (i) => ({ mat: i ? 'cini' : 'tahta', ust: 'tahta', dusman: true }));
+      b.cati('tahta', 1470, k, 180, 50);
+      const t3 = b.tepe(1780, 240, 120);
+      b.fici(1700, t3);
+      b.kutu('kerpic', 1800, t3, 60, 60);
+      b.dusman(1800, t3 - 60);
+      b.dusman(1870, t3);
     } }],
   },
   {
@@ -505,12 +513,20 @@ const GIZLI = [
     gok: ['#0d1838', '#3a4c80'], uzak: '#1c2650', tepeRenk: '#2f5a3a', zeminRenk: '#3a7a3a', toprak: '#4a3220',
     siluet: 'kuleler', gece: true, bayrak: ['#3a3a5a', '#c9d3e0'],
     dusman: { kask: 'kulah', c1: '#2a2a4a', c2: '#9aa3a8' },
-    bolumler: [{ ad: 'Gece Baskını', askerler: ['akinci', 'akinci', 'yeniceri', 'azap'], kur(b) {
-      let a = b.kule(1300, ZEMIN, 2, 160, { dusman: true });
-      b.cati('tahta', 1300, a, 170, 45);
-      b.dusman(1460, ZEMIN);
-      let c = b.kule(1620, ZEMIN, 3, 150, (i) => ({ mat: i ? 'tahta' : 'tas', dusman: i !== 1 }));
-      b.cati('tahta', 1620, c, 160, 45);
+    bolumler: [{ ad: 'Gece Baskını', askerler: ['akinci', 'akinci', 'yeniceri', 'azap', 'akinci'], kur(b) {
+      // Gittikçe yükselen üç tepe; en yükseği en arkada
+      b.hendek(1250, 1325); b.hendek(1555, 1630);
+      const t1 = b.tepe(1150, 200, 120);
+      let a = b.kat(1150, t1, 140, { dusman: true });
+      b.cati('tahta', 1150, a, 150, 45);
+      const t2 = b.tepe(1440, 230, 200);
+      b.yuvarlak('tas', 1355, t2, 26);
+      let m = b.kat(1460, t2, 150, { mat: 'tas', ust: 'tahta', dusman: true });
+      b.cati('tahta', 1460, m, 160, 45);
+      const t3 = b.tepe(1760, 260, 280);
+      let c = b.kule(1770, t3, 2, 150, (i) => ({ mat: i ? 'tahta' : 'tas', dusman: true }));
+      b.cati('tahta', 1770, c, 160, 45);
+      b.fici(1662, t3);
     } }],
   },
   {
@@ -519,13 +535,22 @@ const GIZLI = [
     gok: ['#2a9ad8', '#c8f0ff'], uzak: '#4a8ab0', deniz: '#2a8ac8', tepeRenk: '#e6d08a', zeminRenk: '#e3c86a', toprak: '#b08a4a',
     siluet: 'deniz', bayrak: ['#1b1310', '#f2f2f2'],
     dusman: { kask: 'morion', c1: '#2a2a2a', c2: '#c9ced3' },
-    bolumler: [{ ad: 'Korsan Koyu', askerler: ['humbaraci', 'topcu', 'yeniceri', 'akinci'], kur(b) {
-      const y = b.sira('tahta', 1150, ZEMIN, 5, 60, 40);
-      b.dusman(1210, y); b.dusman(1330, y);
-      b.kutu('tahta', 1270, y, 20, 150);
-      b.fici(1500, ZEMIN); b.fici(1790, ZEMIN);
-      let k = b.kule(1650, ZEMIN, 3, 170, (i) => ({ mat: i ? 'tahta' : 'tas', dusman: true }));
-      b.cati('tas', 1650, k, 180, 50);
+    bolumler: [{ ad: 'Korsan Koyu', askerler: ['humbaraci', 'topcu', 'yeniceri', 'akinci', 'azap'], kur(b) {
+      // Denizin ortasında üç ada; geniş hendekler
+      b.hendek(900, 1020); b.hendek(1220, 1320); b.hendek(1540, 1620);
+      const t1 = b.tepe(1120, 200, 90);
+      const y = b.sira('tahta', 1030, t1, 3, 46, 40);
+      b.dusman(1099, y);
+      b.fici(1195, t1);
+      const t2 = b.tepe(1430, 220, 150);
+      let k = b.kule(1430, t2, 2, 150, (i) => ({ mat: i ? 'tahta' : 'tas', dusman: true }));
+      b.cati('tas', 1430, k, 160, 45);
+      const t3 = b.tepe(1760, 280, 110);
+      b.kutu('tahta', 1660, t3, 24, 120); b.kutu('tahta', 1860, t3, 24, 120);
+      const d = b.kutu('tahta', 1760, t3 - 120, 240, 22);
+      b.dusman(1720, d); b.dusman(1800, d);
+      b.fici(1760, t3);
+      b.yuvarlak('tahta', 1710, t3, 22);
     } }],
   },
 ];

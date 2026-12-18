@@ -524,6 +524,21 @@ const Cizim = (() => {
       g.fillStyle = tema.zeminRenk; g.fill(); cizgi(3.5);
     },
     bulut(cx, x, y, s) { g = cx; bulutCiz(x, y, s); },
+    hendek(cx, x0, x1, suY, zaman, tema) {
+      g = cx;
+      const alt = ZEMIN + 400, su = tema.deniz || '#3a9ad8';
+      // dibi (koyu toprak) ve su gövdesi
+      g.fillStyle = koyu(tema.toprak, 0.55); g.fillRect(x0, suY - 4, x1 - x0, alt - suY);
+      const yol = () => { g.beginPath(); g.moveTo(x0, alt); g.lineTo(x0, suY);
+        for (let x = x0; x <= x1; x += 8) g.lineTo(x, suY + Math.sin(zaman * 3 + x * 0.06) * 4);
+        g.lineTo(x1, suY); g.lineTo(x1, alt); g.closePath(); };
+      yol(); g.globalAlpha = 0.85; g.fillStyle = lin(0, suY, 0, suY + 160, [[0, su], [1, koyu(su, 0.45)]]); g.fill(); g.globalAlpha = 1;
+      g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 4; g.beginPath();
+      for (let x = x0; x <= x1; x += 8) { const y = suY + Math.sin(zaman * 3 + x * 0.06) * 4; x === x0 ? g.moveTo(x, y) : g.lineTo(x, y); }
+      g.stroke();
+      g.fillStyle = 'rgba(255,255,255,.35)';
+      for (let x = x0 + 14; x < x1 - 10; x += 34) g.fillRect(x + Math.sin(zaman * 2 + x) * 5, suY + 22 + ((x * 7) % 40), 14, 3);
+    },
     manzara,
     bayrak(cx, x, y, renkler, osmanli, zaman = 0) {
       g = cx;

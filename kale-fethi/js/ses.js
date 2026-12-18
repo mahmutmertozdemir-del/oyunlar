@@ -85,6 +85,7 @@ const Ses = (() => {
     guc() { ton(660, 0.08, 'square', 0.08); ton(990, 0.12, 'square', 0.08, null, 0.06); },
     gumbur(guc = 1) { hisirti(0.6 * guc + 0.2, 220, 0.5, 0.25 * guc + 0.1, 60); ton(55, 0.5, 'sine', 0.3 * guc, 35); },
     ovgu(i = 0) { [523, 659, 784, 1046].slice(0, 2 + i).forEach((n, k) => ton(n, 0.16, 'triangle', 0.14, null, k * 0.09)); },
+    su() { hisirti(0.45, 1100, 0.7, 0.3, 250); ton(420, 0.18, 'sine', 0.12, 160); ton(700, 0.08, 'sine', 0.06, 900, 0.06); },
     tik() { ton(880, 0.05, 'triangle', 0.08); },
     yildiz(i) { ton(660 + i * 220, 0.25, 'triangle', 0.18, null, 0); },
     // Mehter havası tadında kısa zafer marşı
