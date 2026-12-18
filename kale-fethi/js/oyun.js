@@ -146,7 +146,7 @@ let bulutlar = [];
 let oturum = 0; // bölüm her yüklendiğinde artar; eski zamanlayıcılar yeni bölümü bozmasın
 let planli = [], oklar = [], komutan = null, bayrakSay = 0, sonKazanc = '';
 const SU_Y = ZEMIN - 50; // hendeklerdeki su yüzeyi
-let hendekler = [];
+let hendekler = [], bayrakY = ZEMIN - 260;
 let yavas = 0, ovgu = null, fetih = null, atisPuan = 0, atisSeviye = 0, kirilanlar = [], sonGumbur = 0, adimSay = 0;
 const OVGULER = [[12000, 'İyi Atış!'], [25000, 'Harika!'], [45000, 'Muhteşem!'], [70000, 'Destansı!']];
 
@@ -197,6 +197,13 @@ function bolumYukle(no, vitrin = false) {
     x0 = Math.min(x0, b.bounds.min.x); x1 = Math.max(x1, b.bounds.max.x); y0 = Math.min(y0, b.bounds.min.y);
   }
   kaleMerkez = isFinite(x0) ? { x: (x0 + x1) / 2, y: (y0 + ZEMIN) / 2 } : { x: 1500, y: 700 };
+  // düşman sancağı (x = DW - 120, bez sağa açılır) arkadaki kalelerin üstünde dalgalansın
+  bayrakY = ZEMIN - 260;
+  for (const b of Composite.allBodies(motor.world)) {
+    if (b.plugin.tur !== 'blok' && b.plugin.tur !== 'dusman' && b.plugin.tur !== 'tepe') continue;
+    if (b.bounds.max.x > DW - 140 && b.bounds.min.x < DW) bayrakY = Math.min(bayrakY, b.bounds.min.y - 115);
+  }
+  bayrakY = Math.max(150, bayrakY);
   yavas = 0; ovgu = null; fetih = null; fetihOdak = null; atisPuan = 0; atisSeviye = 0; kirilanlar = []; sonGumbur = 0;
   if (vitrin) { kam.giris = 0; const m = temelMerkez(); kamAyarla(1, m.x, m.y); }
   else { kam.giris = 1.6; kamAyarla(1.5, kaleMerkez.x, kaleMerkez.y); }
@@ -727,7 +734,7 @@ function ciz() {
   for (const b of bulutlar) Cizim.bulut(g, b.x, b.y, b.s * 0.9);
   Cizim.bayrak(g, 40, ZEMIN - 300, ['#d8262a'], true, zaman);
   // fetihte düşman sancağı iner, yerine Osmanlı sancağı çekilir
-  const ft = fetih ? zaman - fetih.bas : -1, BY = ZEMIN - 260 - (hendekler.length ? 220 : 0), BH = ZEMIN - BY;
+  const ft = fetih ? zaman - fetih.bas : -1, BY = bayrakY, BH = ZEMIN - BY;
   if (ft < 0) Cizim.bayrak(g, DW - 120, BY, tema.bayrak, false, zaman);
   else if (ft < 0.7) Cizim.bayrak(g, DW - 120, BY + (ft / 0.7) * (BH - 70), tema.bayrak, false, zaman);
   else Cizim.bayrak(g, DW - 120, ZEMIN - 70 - Math.min(1, (ft - 0.7) / 0.9) * (BH - 30), ['#d8262a'], true, zaman);
