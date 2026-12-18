@@ -30,7 +30,10 @@ kayit.gizliOdul = kayit.gizliOdul || {};
 kayit.cark = kayit.cark || { son: '' };
 kayit.gunluk = kayit.gunluk || { son: '', seri: 0 };
 function kaydet() { try { localStorage.setItem('kaleFethi.v1', JSON.stringify(kayit)); } catch (e) {} }
+// Test modu: adrese ?test eklenince tüm bölümler (gizliler dahil) açık olur; kayıt değişmez
+const TEST_MODU = /[?&]test\b/.test(location.search);
 function acikMi(i) {
+  if (TEST_MODU) return true;
   const B = TUM_BOLUMLER[i];
   if (B.gizli) return !!kayit.gizli[B.ulke.id];
   return i === 0 || (kayit.yildiz[B.id] || 0) > 0 || (kayit.yildiz[TUM_BOLUMLER[i - 1].id] || 0) > 0;
@@ -963,7 +966,7 @@ function gizliKur() {
   kap.innerHTML = '';
   TUM_BOLUMLER.forEach((b, i) => {
     if (!b.gizli) return;
-    if (kayit.gizli[b.ulke.id]) { kap.appendChild(bolumKarti(b, i)); return; }
+    if (TEST_MODU || kayit.gizli[b.ulke.id]) { kap.appendChild(bolumKarti(b, i)); return; }
     const el = document.createElement('div');
     el.className = 'bolum kilitli gizli-ipucu';
     el.innerHTML = `<span class="no">?</span><span class="bad">${b.ulke.ipucu}</span>`;
@@ -1326,3 +1329,5 @@ requestAnimationFrame(dongu);
 
 // test kolaylığı
 window.KaleFethi = { bolumYukle, oyna, get durum() { return durum; }, get puan() { return puan; }, get dusman() { return dusmanSayisi; }, get aktif() { return aktif && !aktif.plugin.olu ? { x: aktif.position.x, y: aktif.position.y } : null; }, firlat: (dx, dy) => firlat(dx, dy), gucKullan, bonusKullan, get kayit() { return kayit; }, carkCevir, gizliBul, gunlukAl, gunOdulu };
+
+if (TEST_MODU) { const p = document.querySelector('#menu .logo p'); if (p) p.textContent = 'TEST MODU · tüm bölümler açık'; }
