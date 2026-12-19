@@ -11,9 +11,9 @@ const MAX_CEK = 150, GUC = 0.178, ADIM = 1000 / 60;
 const YER_CEKIMI = 0.001 * ADIM * ADIM; // matter: px/adım²
 const K_BLOK = 2.5, K_DUSMAN = 4.5;
 const MAT = {
-  tahta: { hp: 200, yog: 0.0008, puan: 500 },
-  tas: { hp: 300, yog: 0.0025, puan: 800 },
-  kerpic: { hp: 50, yog: 0.0012, puan: 300 },
+  tahta: { hp: 230, yog: 0.0008, puan: 500 },
+  tas: { hp: 350, yog: 0.0025, puan: 800 },
+  kerpic: { hp: 60, yog: 0.0012, puan: 300 },
   cini: { hp: 26, yog: 0.0010, puan: 400 },
   barut: { hp: 45, yog: 0.0011, puan: 600 },
 };
@@ -161,6 +161,11 @@ function bolumYukle(no, vitrin = false) {
 
   const kur = new Kurucu();
   kayitB.bolum.kur(kur);
+  // zorluk: her ülkenin son iki bölümünde en tepedeki düşman(lar) zırhlı
+  if (!kayitB.gizli && kayitB.bi >= 3) {
+    const dus = kur.parcalar.filter((p) => p.k === 'dusman' && !p.zirhli).sort((a, b) => a.yb - b.yb);
+    dus.slice(0, kayitB.bi - 2).forEach((p) => { p.zirhli = true; });
+  }
   let blokPuan = 0;
   dusmanSayisi = 0;
   hendekler = [];
@@ -180,7 +185,7 @@ function bolumYukle(no, vitrin = false) {
       blokPuan += m.puan;
     } else if (p.k === 'dusman') {
       // sonraki ülkelerde düşmanlar daha dayanıklı
-      const hp = (p.zirhli ? 90 : 40) * (kayitB.gizli ? 1.2 : 1 + kayitB.ui * 0.1);
+      const hp = (p.zirhli ? 110 : 50) * (kayitB.gizli ? 1.3 : 1 + kayitB.ui * 0.1 + kayitB.bi * 0.04);
       b = Bodies.circle(p.x, p.yb - p.r, p.r, { density: 0.0008, friction: 0.8, restitution: 0.1, plugin: { tur: 'dusman', r: p.r, hp, maxHp: hp, zirhli: p.zirhli, acik: -9 } });
       dusmanSayisi++;
     } else if (p.k === 'tepe') {
@@ -209,8 +214,9 @@ function bolumYukle(no, vitrin = false) {
   else { kam.giris = 1.6; kamAyarla(1.5, kaleMerkez.x, kaleMerkez.y); }
 
   const temel = dusmanSayisi * 5000;
-  esikler = [1, temel + blokPuan * 0.3, temel + blokPuan * 0.55 + 10000];
+  esikler = [1, temel + blokPuan * 0.4, temel + blokPuan * 0.7 + 10000];
   kuyruk = [...kayitB.bolum.askerler];
+  if (!kayitB.gizli && kuyruk.length >= 6) kuyruk.pop(); // kalabalık son bölümlerde bir asker eksik
   mermiler = []; aktif = null; parcaciklar = []; izler = []; sonIz = []; silinecek.clear();
   zaman = 0; puan = 0; ucusSure = 0; sakinSure = 0; zaferAni = 0; sarsinti = 0;
   planli = []; oklar = []; komutan = null; bayrakSay = 0;
