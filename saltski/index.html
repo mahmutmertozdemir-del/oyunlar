@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Salt Ski</title>
+<meta name="claude:search" content="Salt Ski, a playable 3D endless skiing game for phone and desktop. Ski out of a salt mine and down the Alps in three lanes, jump and duck obstacles, collect gold, salt and diamonds, and stay ahead of a polar bear. Endless runner with power-ups, a gear shop and missions.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#12385f">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Salt Ski"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon-192.png"><link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="stil.css"></head>
+<body>
+<main id="yukleme"><div class="yukSahne"><img id="yukLogo" src="assets/logo.png" alt="Salt Ski"><div class="yukAlt"><p id="yukYazi">Loading…</p><div id="cubuk" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div></div></div></main>
+
+<main id="menu" hidden><div class="tablo">
+  <img src="assets/menu.jpg" alt=""><img class="logo" src="assets/logo.png" alt="Salt Ski">
+  <button class="n" style="--x:3;--y:2;--w:22;--h:4.4" data-is="gorevler" aria-label="Gold: earn more in missions"></button><span class="deger" style="--x:12;--y:3;--w:11.5" id="mAltin"></span>
+  <button class="n" style="--x:26.5;--y:2;--w:20;--h:4.4" data-is="gorevler" aria-label="Diamonds: earn more in missions"></button><span class="deger" style="--x:34.5;--y:3;--w:10.5" id="mElmas"></span>
+  <div class="tuzKutu"><span class="s tuz"></span><b id="mTuz"></b></div>
+  <button class="n profil" data-is="ayarlar" aria-label="Profile"><b id="mAd"></b><span><em id="mSv"></em><i id="mXp"></i></span></button>
+  <button class="n" style="--x:62;--y:1.5;--w:11.5;--h:7.4" data-is="dukkan" aria-label="Equip"></button>
+  <button class="n" style="--x:74.5;--y:1.5;--w:12.5;--h:7" data-is="reklam" aria-label="No ads"></button>
+  <button class="n" style="--x:87.5;--y:1.5;--w:12;--h:7.4" data-is="ayarlar" aria-label="Settings"></button>
+  <button class="n" style="--x:83;--y:46.2;--w:12;--h:6.6" data-gear="kayak" aria-label="Skis"></button><button class="n" style="--x:83;--y:53.6;--w:12;--h:6.6" data-gear="sapka" aria-label="Headwear"></button>
+  <button class="n" style="--x:83;--y:60.9;--w:12;--h:6.6" data-gear="gozluk" aria-label="Goggles"></button><button class="n" style="--x:83;--y:68.2;--w:12;--h:6.6" data-gear="mont" aria-label="Jackets"></button>
+  <button class="n" style="--x:74.5;--y:57;--w:8;--h:5.6" data-is="karistir" aria-label="Shuffle my gear"></button>
+  <button class="n play" style="--x:29;--y:78.8;--w:42.5;--h:10" data-is="oyna" aria-label="Play"></button>
+  <button class="n" style="--x:0;--y:92.6;--w:20;--h:7.4" data-is="lider" aria-label="Leaderboard"></button><button class="n" style="--x:20;--y:92.6;--w:20;--h:7.4" data-is="dukkan" aria-label="Shop"></button>
+  <button class="n" style="--x:40;--y:92.6;--w:20;--h:7.4" data-is="kahraman" aria-label="Heroes"></button><button class="n" style="--x:60;--y:92.6;--w:20;--h:7.4" data-is="gorevler" aria-label="Missions"></button>
+  <button class="n" style="--x:80;--y:92.6;--w:20;--h:7.4" data-is="ayarlar" aria-label="Settings"></button><span id="gorevSay" hidden></span>
+</div></main>
+
+<main id="oyun" hidden><canvas id="tuval"></canvas>
+  <div class="hud sol"><div><span class="s altin"></span><b id="hAltin">0</b></div><div><span class="s tuz"></span><b id="hTuz">0</b></div><div><span class="s elmas"></span><b id="hElmas">0</b></div></div>
+  <div class="hud orta"><div id="bolge"></div><div id="kovala" aria-label="Distance to the bear"><i></i><svg class="ay" viewBox="0 0 40 26"><path fill="#fff" d="M3 14c0-5 5-8 12-8 4 0 7 1 10 1l2-3 3 1c3 0 5 2 6 4l3 2-1 3-6 1-3 3 1 6h-5l-2-5h-8l-1 5H9l-1-5-3 5H1l3-6z"/></svg><svg class="ka" viewBox="0 0 30 30"><circle cx="17" cy="5" r="4" fill="#fff"/><path fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" d="M15 11l-4 7 6 3-3 6M14 12l8 4M3 24l23 4"/></svg></div></div>
+  <div class="hud sag"><div><b id="hPuan">0</b></div><div><b id="hMetre">0 m</b></div><button data-is="dur" aria-label="Pause"><i></i><i></i></button></div>
+  <div class="gucler"><div id="g-miknatis" class="gs miknatis" hidden><b></b></div><div id="g-hiz" class="gs hiz" hidden><b></b></div><div id="g-kalkan" class="gs kalkan" hidden><b></b></div><div id="g-roket" class="gs roket" hidden><b></b></div></div>
+  <div id="uyari" role="status"></div><div id="ipucu" hidden></div></main>
+
+<div id="panel" hidden><div id="pIc" role="dialog" aria-modal="true"></div></div>
+<script type="module" src="js/ana.js"></script>
+</body></html>
