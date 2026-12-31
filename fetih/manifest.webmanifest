@@ -1,6 +1,6 @@
 {
- "name": "Fetih",
- "short_name": "Fetih",
+ "name": "AthensWars",
+ "short_name": "AthensWars",
  "start_url": "./",
  "scope": "./",
  "display": "fullscreen",
@@ -9,8 +9,8 @@
   "standalone"
  ],
  "orientation": "portrait",
- "background_color": "#8d1d3a",
- "theme_color": "#2b1d3a",
+ "background_color": "#2f7fd6",
+ "theme_color": "#2f64a4",
  "lang": "tr",
  "icons": [
   {
