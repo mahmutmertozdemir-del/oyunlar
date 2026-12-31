@@ -80,3 +80,25 @@ main{position:fixed;inset:0}
 .ayar{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--buz);border-radius:13px;padding:9px 14px;min-height:54px;font-size:18px}.ayar input[type=checkbox]{width:28px;height:28px;accent-color:#f9a51b}.ayar input:not([type=checkbox]){font:17px system-ui,sans-serif;width:150px;padding:8px;border:2px solid #a9c9e0;border-radius:9px;background:#fff;color:var(--ink)}
 @media(prefers-reduced-motion:reduce){.play,#kovala.tehlike .ay{animation:none}}
 @media(min-aspect-ratio:3/4){#menu::before{content:"";position:absolute;inset:-30px;background:url(assets/yukleme-yatay.jpg) 50%/cover;filter:blur(16px) brightness(.72)}.tablo{box-shadow:0 0 50px rgb(5 25 55/.6)}}
+/* yakalanma sahnesi */
+#yakalandi{position:fixed;inset:0;z-index:3;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,transparent 45%,rgb(255 214 218/.55) 78%,rgb(240 110 120/.75));animation:belir .35s}
+#yakalandi svg{position:absolute;right:max(2%,calc(50% - 46vh*.62));top:33%;width:min(44vw,30vh);animation:patla .45s .3s cubic-bezier(.2,1.8,.4,1) both;overflow:visible}
+#yakalandi text{font-family:"Lilita One",system-ui,sans-serif;text-anchor:middle;fill:#ffc83a;stroke:#12284a;stroke-width:9px;paint-order:stroke fill;stroke-linejoin:round}.k1{font-size:32px}.k2{font-size:50px;fill:#ffb51f!important}
+@keyframes patla{from{transform:scale(0) rotate(-25deg);transform-origin:50% 50%}to{transform:rotate(-5deg);transform-origin:50% 50%}}@keyframes belir{from{opacity:0}}
+#karFlas{position:fixed;inset:0;z-index:2;pointer-events:none;background:radial-gradient(#fff,#e6f4ff);animation:flas .75s forwards}@keyframes flas{0%{opacity:0}18%,45%{opacity:1}100%{opacity:0}}
+/* devam ekranı: resim aynen durur, yazılar canlı */
+#devam{position:fixed;inset:0;z-index:4;background:#1d3353 url(assets/devam-arka.jpg) 50%/cover;animation:belir .3s;text-align:center}
+#devam .tablo{bottom:auto;top:50%;transform:translate(-50%,-50%)}
+@media(max-aspect-ratio:9/17){#devam .tablo>img:first-child{-webkit-mask:linear-gradient(transparent,#000 6% 95%,transparent);mask:linear-gradient(transparent,#000 6% 95%,transparent)}}
+#devam h2,#devam p,.dSay,.dBonus,.dHayir{position:absolute;margin:0;left:0;right:0;font-weight:400;line-height:1.2}
+#devam h2{top:35.6%;font-size:8.6cqw;color:#fff;-webkit-text-stroke:1.5cqw #1f3560;paint-order:stroke fill}
+#dMesaj{top:42.2%;padding:0 12%;font-size:4.35cqw;color:#22355f}#dMesaj b{font-weight:400;color:#d0921f}#devam #dRekor{top:49%;font-size:4.1cqw;color:#45587f}
+#devam .dSay{left:87%;right:auto;top:33.2%;width:5.4%;font-size:4.5cqw;color:#fff}
+#devam .n b,#devam .n i,#devam .n em{position:absolute;font-style:normal;font-weight:400;line-height:1.1;white-space:nowrap}
+#dFiyat{right:56.5%;top:50%;transform:translateY(-54%);font-size:8cqw;color:#fff;-webkit-text-stroke:1.4cqw #1f3560;paint-order:stroke fill}
+#dReklam b{left:31%;width:42%;top:17%;font-size:6.1cqw;color:#fff;-webkit-text-stroke:1.2cqw #1d5a1d;paint-order:stroke fill}#dReklam i{left:31%;width:42%;top:53%;font-size:3.4cqw;color:#dcf8c0;-webkit-text-stroke:.8cqw #1d5a1d;paint-order:stroke fill}#dReklam em{left:37%;width:25%;bottom:4.5%;font-size:3cqw;color:#7a4a12}
+#devam .dBonus{left:70%;right:auto;width:24%;top:76.9%;font-size:3.7cqw;color:#f2ae35;-webkit-text-stroke:.8cqw #6b3a10;paint-order:stroke fill}
+#devam .dHayir{left:30%;right:30%;top:81.6%;height:5.4%;min-height:44px;font-size:4.6cqw;color:#fff;-webkit-text-stroke:1cqw #1f3560;paint-order:stroke fill}
+#dNo b{left:14%;right:3%;top:50%;transform:translateY(-52%);font-size:4.3cqw;color:#fff;-webkit-text-stroke:.9cqw #17557a;paint-order:stroke fill}
+#devam .n:disabled{cursor:default;background:rgb(225 236 246/.62)}#devam .n:disabled b{opacity:.75}
+@media(min-aspect-ratio:3/4){#devam{background:linear-gradient(rgb(24 44 74/.72),rgb(24 44 74/.72)),url(assets/devam-arka.jpg) 50%/cover}#yakalandi svg{right:calc(50% - 52vh);top:14%}}

@@ -5,13 +5,13 @@ const $ = (s) => document.querySelector(s), esc = (s) => String(s ?? '').replace
 let O = null, panel = null, ekran = 'yukleme';
 
 /* ---------- yükleme: çubuk gerçek adımlara bağlı ---------- */
-let adimlar = 0; const TOPLAM = 6, ilerle = () => { adimlar++; $('#cubuk i').style.width = adimlar / TOPLAM * 100 + '%'; $('#cubuk').setAttribute('aria-valuenow', Math.round(adimlar / TOPLAM * 100)); };
+let adimlar = 0; const TOPLAM = 7, ilerle = () => { adimlar++; $('#cubuk i').style.width = adimlar / TOPLAM * 100 + '%'; $('#cubuk').setAttribute('aria-valuenow', Math.round(adimlar / TOPLAM * 100)); };
 const resim = (u) => new Promise((r) => { const i = new Image(); i.onload = i.onerror = () => { ilerle(); r(); }; i.src = u; });
 const nefes = () => new Promise((r) => setTimeout(r, 30));
 (async () => {
   const t0 = performance.now();
   try {
-    await Promise.all([resim('assets/menu.jpg'), resim('assets/logo.png'), import('./oyun.js').then((m) => { O = m; ilerle(); })]);
+    await Promise.all([resim('assets/menu.jpg'), resim('assets/logo.png'), resim('assets/devam.jpg'), import('./oyun.js').then((m) => { O = m; ilerle(); })]);
     await nefes(); O.kur($('#tuval')); ilerle(); await nefes(); O.isit(); ilerle(); await nefes(); await (document.fonts ? Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]) : 0); ilerle();
   } catch (e) { console.error(e); $('#yukYazi').textContent = 'Could not start: this browser needs WebGL.'; return; }
   setTimeout(() => goster('menu'), Math.max(350, 1500 - (performance.now() - t0))); requestAnimationFrame(dongu);
@@ -30,7 +30,7 @@ function dongu(t) {
   requestAnimationFrame(dongu); const dt = Math.min(.1, (t - son) / 1000 || 0); son = t;
   if (ekran === 'oyun') { O.guncelle(dt); O.ciz(); } else if (panel && $('#vitrin')) O.vitrinCiz(dt);
 }
-function oyna() { kapat(); S.sesAc(); S.muzikBasla(); goster('oyun'); $('#ipucu').textContent = 'Swipe left or right to dodge · up to jump · down to duck'; $('#ipucu').hidden = K.ogretici >= 3; $('#bolge').textContent = 'SALT MINE – ESCAPE!'; $('#bolge').classList.remove('gizli'); setTimeout(() => $('#bolge').classList.add('gizli'), 4500); O.basla(olay); }
+function oyna() { odenen = 0; bedavaVar = true; $('#yakalandi').hidden = $('#devam').hidden = true; kapat(); S.sesAc(); S.muzikBasla(); goster('oyun'); $('#ipucu').textContent = 'Swipe left or right to dodge · up to jump · down to duck'; $('#ipucu').hidden = K.ogretici >= 3; $('#bolge').textContent = 'SALT MINE – ESCAPE!'; $('#bolge').classList.remove('gizli'); setTimeout(() => $('#bolge').classList.add('gizli'), 4500); O.basla(olay); }
 let uyariZ = 0, bolgeZ = 0;
 function uyari(m) { const u = $('#uyari'); u.textContent = m; u.classList.add('ac'); clearTimeout(uyariZ); uyariZ = setTimeout(() => u.classList.remove('ac'), 1500); }
 const SIMGE = { miknatis: 'miknatis', hizG: 'hiz', kalkan: 'kalkan', ucus: 'roket' };
@@ -42,8 +42,20 @@ function olay(ne, v) {
     for (const k in SIMGE) { const a = v[k] > 0, e = $('#g-' + SIMGE[k]); if (e.hidden === a) e.hidden = !a; if (a) { e.style.setProperty('--p', v[k] / v['top' + SIMGE[k]] * 360 + 'deg'); yaz('#g-' + SIMGE[k] + ' b', Math.ceil(v[k]) + 's'); } }
   } else if (ne === 'uyari') uyari(v); else if (ne === 'guc') uyari(v + '!');
   else if (ne === 'bolge') { $('#bolge').textContent = v ? 'SALT MINE' : 'SNOWY ALPS'; $('#bolge').classList.remove('gizli'); clearTimeout(bolgeZ); bolgeZ = setTimeout(() => $('#bolge').classList.add('gizli'), 2600); }
-  else if (ne === 'bitti') bitti(v);
+  else if (ne === 'yakalandi') { $('#yakalandi').hidden = false; $('#uyari').classList.remove('ac'); }
+  else if (ne === 'kar') { const f = $('#karFlas'); f.hidden = true; void f.offsetWidth; f.hidden = false; setTimeout(() => { f.hidden = true; }, 800); }
+  else if (ne === 'sor') devamSor(v); else if (ne === 'bitti') bitti(v);
 }
+// "Continue?" ekranı: elmasla ya da turda bir kez ücretsiz devam
+let odenen = 0, bedavaVar = true;
+const bedel = () => Math.pow(2, odenen);
+function devamSor(v) {
+  S.muzikDur(); $('#yakalandi').hidden = true; $('#devam').hidden = false; $('#dElmas').textContent = K.elmas > 999 ? '999' : K.elmas; $('#dFiyat').textContent = bedel(); $('#dOde').setAttribute('aria-label', `Continue for ${bedel()} diamonds`); $('#dOde').disabled = K.elmas < bedel(); $('#dReklam').disabled = !bedavaVar;
+  const h = donem('hafta'), en = Math.max(0, ...K.skorlar.filter((x) => donem('hafta', new Date(x.t)) === h).map((x) => x.p)), fark = en - v.puan;
+  $('#dMesaj').innerHTML = !en ? `This is your first <b>Top Run</b> of the week: <b>${say1(v.puan)} points</b>!` : fark >= 0 ? `Only <b>${say1(fark + 1)} points</b> to go to beat this week's <b>Top Run</b>!` : `New <b>Top Run</b> of the week: <b>${say1(v.puan)} points</b>!`;
+  $('#dRekor').textContent = !K.enSkor || v.puan > K.enSkor ? 'You are setting a new record!' : v.puan > K.enSkor * .75 ? "You're so close to your record!" : 'Keep going, the mountain is waiting!';
+}
+function devamEt(bonus) { $('#devam').hidden = true; S.muzikBasla(); O.devamEt(bonus); }
 function bitti(s) {
   S.muzikDur(); const once = seviye().n, xp = Math.round(s.metre / 10 + s.kacinma * 2 + s.ziplama * 2 + s.kayma * 2), rekor = s.metre > K.enUzak && K.enUzak > 0;
   K.altin += s.altin; K.elmas += s.elmas; K.tuz += s.tuz; K.xp += xp; K.enUzak = Math.max(K.enUzak, s.metre); K.enSkor = Math.max(K.enSkor, s.puan);
@@ -83,7 +95,10 @@ function liderlik() { const a = donem(lTur), hepsi = K.skorlar.filter((x) => don
   ac(`<h2>Leaderboard</h2><div class="sekmeler">${[['gun', 'Today'], ['hafta', 'This week'], ['ay', 'This month']].map(([x, y]) => `<button data-lt="${x}" aria-pressed="${x === lTur}">${y}</button>`).join('')}</div><p>Best runs on this device. Runs need 1,000 points to qualify. Online rankings come later.</p>
   ${l.length ? `<ol class="siralama">${l.map((x) => `<li><b>${say1(x.p)}</b><span>${say1(x.m)} m</span><span><span class="s altin"></span>${say1(x.a)}</span></li>`).join('')}</ol>` : '<p><b>No qualifying runs yet.</b> Score 1,000 points to appear here.</p>'}`, 'lider'); }
 function ayarlar() { ac(`<h2>Settings</h2><label class="ayar">Music<input type="checkbox" id="aMuzik" ${K.ayar.muzik ? 'checked' : ''}></label><label class="ayar">Sound effects<input type="checkbox" id="aSes" ${K.ayar.ses ? 'checked' : ''}></label><label class="ayar">Player name<input id="aAd" maxlength="14" value="${esc(K.ad)}"></label><p>Controls: swipe, or arrow keys / WASD. P pauses.</p><button class="btn" data-is="sifirla">Reset all progress</button>`, 'ayarlar'); }
-const IS = { oyna, kapat, dur, dukkan: () => { bak = null; dukkan(kat === 'kahraman' ? 'kayak' : kat); }, kahraman: () => { bak = null; dukkan('kahraman'); }, gorevler, lider: liderlik, ayarlar,
+const IS = { oyna, kapat, dur,
+  devamElmas() { const b = bedel(); if (O.durum !== 'sor' || K.elmas < b) return; K.elmas -= b; odenen++; kaydet(); devamEt(false); },
+  devamReklam() { if (O.durum !== 'sor' || !bedavaVar) return; bedavaVar = false; devamEt(true); uyari('No ads yet, so this one is free!'); },
+  vazgec() { $('#devam').hidden = true; O.vazgec(); }, dukkan: () => { bak = null; dukkan(kat === 'kahraman' ? 'kayak' : kat); }, kahraman: () => { bak = null; dukkan('kahraman'); }, gorevler, lider: liderlik, ayarlar,
   menu() { O.birak(); S.sesDur(false); S.muzikDur(); kapat(); goster('menu'); }, devam() { kapat(); S.sesDur(false); O.duraklat(false); },
   reklam() { ac('<h2>No ads</h2><p>This version has no ads, so there is nothing to buy yet. The purchase will be connected when the game goes to the app stores.</p><button class="btn ana" data-is="kapat">OK</button>', 'reklam'); },
   karistir() { for (const k in DUKKAN) K.secili[k] = K.sahip[k][Math.random() * K.sahip[k].length | 0]; kaydet(); bak = null; dukkan(kat === 'kahraman' || kat === 'guc' ? 'kayak' : kat); },
@@ -107,6 +122,7 @@ let bas = null; const alan = $('#oyun');
 alan.addEventListener('pointerdown', (e) => { if (!e.target.closest('button')) bas = { x: e.clientX, y: e.clientY, i: e.pointerId }; });
 addEventListener('pointermove', (e) => { if (!bas || e.pointerId !== bas.i) return; const x = e.clientX - bas.x, y = e.clientY - bas.y; if (Math.max(Math.abs(x), Math.abs(y)) < 26) return; O.komut(Math.abs(x) > Math.abs(y) ? (x < 0 ? 'sol' : 'sag') : (y < 0 ? 'yukari' : 'asagi')); bas = null; });
 for (const o of ['pointerup', 'pointercancel']) addEventListener(o, () => { bas = null; });
+addEventListener('pagehide', () => { if (O && O.durum === 'sor') IS.vazgec(); }); // devam ekranında kapatılırsa tur kaydedilsin
 addEventListener('resize', () => O && O.boyutla()); document.addEventListener('visibilitychange', () => { if (document.hidden && ekran === 'oyun' && O) dur(); });
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
 window.saltski = { get O() { return O; }, K, S }; // test ve hata ayıklama için

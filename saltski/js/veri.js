@@ -1,6 +1,6 @@
 // Oyunun verileri ve kayıt sistemi (localStorage)
 export const KAYAK = [
-  { id: 'sunset', ad: 'Sunset', renk: ['#19b5a5', '#ff6f61', '#ffd23f'], f: 0 },
+  { id: 'sunset', ad: 'Sunset', renk: ['#2bb8ac', '#f2646a', '#26344d'], f: 0 },
   { id: 'red', ad: 'Classic red', renk: ['#e0202b', '#ffffff', '#8f0f18'], f: 1500 },
   { id: 'blue', ad: 'Blue racing', renk: ['#1f6fe5', '#ffffff', '#0b2f73'], f: 3000 },
   { id: 'neon', ad: 'Neon green', renk: ['#4dff3a', '#10261a', '#c8ff3a'], f: 5000 },
@@ -9,25 +9,25 @@ export const KAYAK = [
   { id: 'salt', ad: 'Salt crystal', renk: ['#dff6ff', '#8fdcff', '#ffffff'], f: 150, p: 'tuz' },
   { id: 'gold', ad: 'Golden legend', renk: ['#ffc21a', '#fff0a8', '#b87900'], f: 120, p: 'elmas' }];
 export const SAPKA = [
-  { id: 'pom', ad: 'Pompom beanie', renk: ['#22a69a', '#ff7a6b', '#ff7a6b'], f: 0 },
+  { id: 'pom', ad: 'Pompom beanie', renk: ['#2ba79f', '#28425f', '#2c4766'], f: 0 },
   { id: 'teal', ad: 'Teal helmet', kask: 1, renk: ['#22b3a4', '#0f6f68', '#ffffff'], f: 2000 },
   { id: 'berry', ad: 'Berry beanie', renk: ['#a82458', '#ffd1e0', '#ffffff'], f: 1200 },
   { id: 'redk', ad: 'Red helmet', kask: 1, renk: ['#d9222f', '#7d0d16', '#ffffff'], f: 3500 },
   { id: 'goldk', ad: 'Gold helmet', kask: 1, renk: ['#ffc21a', '#a86c00', '#ffffff'], f: 60, p: 'elmas' }];
 export const GOZLUK = [
-  { id: 'fire', ad: 'Fire lens', renk: ['#33414f', '#ff8a2a'], f: 0 },
+  { id: 'fire', ad: 'Fire lens', renk: ['#2c5a68', '#ff9a2e'], f: 0 },
   { id: 'ice', ad: 'Ice lens', renk: ['#f2f6fa', '#38c6ff'], f: 1000 },
   { id: 'violet', ad: 'Violet lens', renk: ['#d95a7a', '#7a4dff'], f: 2500 },
   { id: 'saltg', ad: 'Salt lens', renk: ['#ffffff', '#c9f4ff'], f: 80, p: 'tuz' }];
 export const MONT = [
-  { id: 'coral', ad: 'Coral & teal', renk: ['#1fae9f', '#ff6f66', '#2f5668'], f: 0 },
+  { id: 'coral', ad: 'Coral & teal', renk: ['#2bb8ac', '#f2646a', '#26344d'], f: 0 },
   { id: 'redm', ad: 'Red Alpine', renk: ['#d8202c', '#a5121d', '#eef1f4'], f: 2500 },
   { id: 'sky', ad: 'Sky blue', renk: ['#2c8df2', '#ffffff', '#24304a'], f: 3000 },
   { id: 'sun', ad: 'Sunny', renk: ['#ffbf1f', '#ff7a1a', '#3a3f55'], f: 4500 },
   { id: 'night', ad: 'Night pro', renk: ['#20242f', '#8a3df0', '#14161d'], f: 45, p: 'elmas' },
   { id: 'saltm', ad: 'Salt armour', renk: ['#eafaff', '#7fd4f5', '#a9c3d3'], f: 250, p: 'tuz' }];
 export const KAHRAMAN = [
-  { id: 'mia', ad: 'Mia', ten: '#f0b58f', sac: '#5a3320', boy: 1, en: 1, uzun: 1, f: 0 },
+  { id: 'mia', ad: 'Mia', ten: '#f0b58f', sac: '#6b3d22', boy: 1, en: 1, uzun: 1, f: 0 },
   { id: 'leo', ad: 'Leo', ten: '#d9996c', sac: '#2b1b14', boy: 1.06, en: 1.12, uzun: 0, f: 4000 },
   { id: 'lily', ad: 'Little Lily', ten: '#f7c9a6', sac: '#d99a3a', boy: .8, en: .95, uzun: 1, f: 6000 },
   { id: 'max', ad: 'Little Max', ten: '#8a5637', sac: '#1b1310', boy: .8, en: 1, uzun: 0, f: 6000 },
