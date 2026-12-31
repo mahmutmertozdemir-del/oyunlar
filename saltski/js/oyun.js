@@ -25,7 +25,10 @@ let R = null, yildizlar = []; // bu turun durumu
 const parcalar = new Map(), havuz = {}, varlik = [];
 
 export function kur(canvas) {
-  tuval = canvas; cizici = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  tuval = canvas; // güçlü ayar açılmazsa daha hafif ayarlarla dene
+  let gl = null; for (const a of [{ antialias: true, powerPreference: 'high-performance' }, { antialias: false }, { antialias: false, powerPreference: 'low-power', precision: 'mediump' }]) if (!gl) gl = canvas.getContext('webgl2', { alpha: false, depth: true, stencil: false, ...a });
+  if (!gl) throw Object.assign(new Error('WebGL2 unavailable'), { webgl: true });
+  cizici = new T.WebGLRenderer({ canvas, context: gl });
   cizici.shadowMap.enabled = true; cizici.shadowMap.type = T.PCFSoftShadowMap;
   sahne = new T.Scene(); sahne.fog = new T.Fog('#cfe5f7', 45, GORUS); sahne.background = gokDoku();
   kamera = new T.PerspectiveCamera(66, 1, .1, 700);

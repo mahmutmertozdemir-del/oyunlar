@@ -102,3 +102,4 @@ main{position:fixed;inset:0}
 #dNo b{left:14%;right:3%;top:50%;transform:translateY(-52%);font-size:4.3cqw;color:#fff;-webkit-text-stroke:.9cqw #17557a;paint-order:stroke fill}
 #devam .n:disabled{cursor:default;background:rgb(225 236 246/.62)}#devam .n:disabled b{opacity:.75}
 @media(min-aspect-ratio:3/4){#devam{background:linear-gradient(rgb(24 44 74/.72),rgb(24 44 74/.72)),url(assets/devam-arka.jpg) 50%/cover}#yakalandi svg{right:calc(50% - 52vh);top:14%}}
+#yukYazi .btn{-webkit-text-stroke:0;margin:6px 0}#yukYazi small{font-size:14px;-webkit-text-stroke-width:3px}

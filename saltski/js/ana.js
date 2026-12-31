@@ -7,13 +7,25 @@ let O = null, panel = null, ekran = 'yukleme';
 /* ---------- yükleme: çubuk gerçek adımlara bağlı ---------- */
 let adimlar = 0; const TOPLAM = 7, ilerle = () => { adimlar++; $('#cubuk i').style.width = adimlar / TOPLAM * 100 + '%'; $('#cubuk').setAttribute('aria-valuenow', Math.round(adimlar / TOPLAM * 100)); };
 const resim = (u) => new Promise((r) => { const i = new Image(); i.onload = i.onerror = () => { ilerle(); r(); }; i.src = u; });
+// Açılış hatası: 3B kapalıysa bunu söyler; başka hatada (ör. güncelleme sırasında eski-yeni dosya karışması) dosyaları bir kez tazeleyip yeniden açar
+async function tazele() {
+  try { for (const k of await caches.keys()) if (k.startsWith('saltski-')) await caches.delete(k); } catch (e) {}
+  try { await Promise.all(['./', 'stil.css', 'js/ana.js', 'js/oyun.js', 'js/modeller.js', 'js/veri.js', 'js/ses.js', 'vendor/three.module.min.js'].map((u) => fetch(u, { cache: 'reload' }))); } catch (e) {}
+  location.reload();
+}
+function acilmadi(e) {
+  console.error(e); const y = $('#yukYazi'); let ilk = false; try { ilk = !sessionStorage.getItem('saltski.tazele'); if (ilk) sessionStorage.setItem('saltski.tazele', '1'); } catch (x) {}
+  if (!e.webgl && ilk) { y.textContent = 'Updating the game…'; tazele(); return; }
+  y.innerHTML = (e.webgl ? '3D graphics (WebGL) are off in this browser. Open the game in Safari or Chrome.' : 'The game could not load. Check your connection.') + `<br><small>${esc(e.message).slice(0, 140)}</small><br><button class="btn ana kucuk" id="yeniden">Try again</button>`; $('#yeniden').onclick = tazele;
+}
 const nefes = () => new Promise((r) => setTimeout(r, 30));
 (async () => {
   const t0 = performance.now();
   try {
     await Promise.all([resim('assets/menu.jpg'), resim('assets/logo.png'), resim('assets/devam.jpg'), import('./oyun.js').then((m) => { O = m; ilerle(); })]);
     await nefes(); O.kur($('#tuval')); ilerle(); await nefes(); O.isit(); ilerle(); await nefes(); await (document.fonts ? Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]) : 0); ilerle();
-  } catch (e) { console.error(e); $('#yukYazi').textContent = 'Could not start: this browser needs WebGL.'; return; }
+  } catch (e) { acilmadi(e); return; }
+  try { sessionStorage.removeItem('saltski.tazele'); } catch (e) {}
   setTimeout(() => goster('menu'), Math.max(350, 1500 - (performance.now() - t0))); requestAnimationFrame(dongu);
 })();
 
